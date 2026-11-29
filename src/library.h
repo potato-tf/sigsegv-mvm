@@ -97,6 +97,29 @@ public:
 		return (*it).second;
 	}
 	
+	/* the loaded section that addr lies in, or nullptr if there is none */
+	const SegInfo *FindSegAtAddr(uintptr_t addr) const
+	{
+		const SegInfo *found = nullptr;
+		
+		for (const auto& pair : this->m_SegmentsByName) {
+			const SegInfo& seg = pair.second;
+			
+			/* sections that aren't loaded into memory (symbol tables, debug info, ...) have no address */
+			if (seg.Offset() == 0) continue;
+			
+			if (!seg.ContainsAddr(addr, 1)) continue;
+			
+			/* .tbss takes up no memory, so its address range overlaps the sections after it;
+			 * the section that really holds addr is the one that reaches furthest */
+			if (found == nullptr || seg.AddrEnd() > found->AddrEnd()) {
+				found = &seg;
+			}
+		}
+		
+		return found;
+	}
+	
 	bool ContainsAddr(uintptr_t addr, uintptr_t len = 0) const
 	{
 		uintptr_t range_begin = addr;
@@ -140,14 +163,14 @@ public:
 	static std::tuple<bool, std::string, void *> FindSymRegex(Library lib, const char *pattern);
 	
 	template<typename FUNCTOR>
-	static void ForEachSym(Library lib, FUNCTOR&& functor)
+	static void ForEachSym(Library lib, FUNCTOR&& functor, bool include_duplicates = false)
 	{
 		if (!HaveLib(lib)) return;
 		
 		void *handle = s_LibHandles.at(lib);
 		assert(handle != nullptr);
 		
-		g_MemUtils.ForEachSymbol(handle, std::forward<FUNCTOR>(functor));
+		g_MemUtils.ForEachSymbol(handle, std::forward<FUNCTOR>(functor), include_duplicates);
 	}
 	
 	static Library WhichLibAtAddr(void *ptr);

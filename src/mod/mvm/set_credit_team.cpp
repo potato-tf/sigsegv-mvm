@@ -211,11 +211,11 @@ namespace Mod::MvM::Set_Credit_Team
 		0x48, 0x89, 0x45, 0xa8,        // +0x000c mov     [rbp+var_58], rax
 		0xe8,  // +0x0010 call    _Z14CollectPlayersI9CTFPlayerEiP10CUtlVectorIPT_10CUtlMemoryIS3_iEEibb; CollectPlayers<CTFPlayer>(CUtlVector<CTFPlayer *,CUtlMemory<CTFPlayer *,int>> *,int,bool,bool)
 #else
-		0x6a, 0x00,                    // +0x0000 push    0
-		0x6a, 0x00,                    // +0x0002 push    0
-		0x6a, 0x02,                    // +0x0004 push    2
-		0x50,                          // +0x0006 push    eax
-		0xe8,  // +0x0007 call    _Z14CollectPlayersI9CTFPlayerEiP10CUtlVectorIPT_10CUtlMemoryIS3_iEEibb; CollectPlayers<CTFPlayer>(CUtlVector<CTFPlayer *,CUtlMemory<CTFPlayer *,int>> *,int,bool,bool)
+		0xba, 0x02, 0x00, 0x00, 0x00,              // +0x0000 mov     edx, 2
+		0xc7, 0x45, 0xdc, 0x00, 0x00, 0x00, 0x00,  // +0x0005 mov     dword ptr [ebp-24h], 0
+		0x89, 0x45, 0xb0,                          // +0x000c mov     [ebp-50h], eax
+		0x6a, 0x00,                                // +0x000f push    0
+		0xe8,  // +0x0011 call    _Z14CollectPlayersI9CTFPlayerEiP10CUtlVectorIPT_10CUtlMemoryIS3_iEEibb_isra_0; CollectPlayers<CTFPlayer>(CUtlVector<CTFPlayer *,CUtlMemory<CTFPlayer *,int>> *,int,bool,bool) [clone]
 #endif
 	};
 	
@@ -225,11 +225,16 @@ namespace Mod::MvM::Set_Credit_Team
 		
 		virtual const char *GetFuncName() const override { return "CTFGameRules::DistributeCurrencyAmount"; }
 		virtual uint32_t GetFuncOffMin() const override  { return 0x0000; }
-		virtual uint32_t GetFuncOffMax() const override  { return 0x0100; } // @ +0x00d3
+		virtual uint32_t GetFuncOffMax() const override  { return 0x0100; } // @ +0x00b0
 		
 		virtual bool GetVerifyInfo(ByteBuf& buf, ByteBuf& mask) const override
 		{
 			buf.CopyFrom(s_Buf_CTFGameRules_DistributeCurrencyAmount);
+			
+#ifndef PLATFORM_64BITS
+			mask.SetRange(0x05 + 2, 1, 0x00);
+			mask.SetRange(0x0c + 2, 1, 0x00);
+#endif
 			
 			return true;
 		}
@@ -242,9 +247,9 @@ namespace Mod::MvM::Set_Credit_Team
 			
 			mask.SetRange(0x04 + 1, 4, 0xFF);
 #else
-			buf[0x04 + 1] = TEAM_INVALID;
+			buf.SetDword(0x00 + 1, TEAM_INVALID);
 			
-			mask[0x04 + 1] = 0xFF;
+			mask.SetRange(0x00 + 1, 4, 0xFF);
 #endif
 			return true;
 		}
@@ -255,7 +260,7 @@ namespace Mod::MvM::Set_Credit_Team
 			buf.SetDword(0x04 + 1, GetCreditTeamNum());
 #else
 			/* set the teamnum argument to the actual user-requested teamnum */
-			buf[0x04 + 1] = GetCreditTeamNum();
+			buf.SetDword(0x00 + 1, GetCreditTeamNum());
 #endif
 			return true;
 		}
@@ -268,7 +273,9 @@ namespace Mod::MvM::Set_Credit_Team
 		0x4c, 0x89, 0xff,              // +0x0005 mov     rdi, r15
 #else
 		0xba, 0x02, 0x00, 0x00, 0x00,              // +0x0000 mov     edx, 2
-		0x89, 0xf8,                                // +0x0005 mov     eax, edi
+		0xc7, 0x45, 0xd4, 0x00, 0x00, 0x00, 0x00,  // +0x0005 mov     dword ptr [ebp-2Ch], 0
+		0xc7, 0x45, 0xd8, 0x00, 0x00, 0x00, 0x00,  // +0x000c mov     dword ptr [ebp-28h], 0
+		0xc7, 0x45, 0xdc, 0x00, 0x00, 0x00, 0x00,  // +0x0013 mov     dword ptr [ebp-24h], 0
 #endif
 	};
 	
@@ -278,12 +285,17 @@ namespace Mod::MvM::Set_Credit_Team
 		
 		virtual const char *GetFuncName() const override { return "CPopulationManager::OnCurrencyCollected"; }
 		virtual uint32_t GetFuncOffMin() const override  { return 0x0000; }
-		virtual uint32_t GetFuncOffMax() const override  { return 0x0200; } // @ +0x00af
+		virtual uint32_t GetFuncOffMax() const override  { return 0x0200; } // @ +0x00d0
 		
 		virtual bool GetVerifyInfo(ByteBuf& buf, ByteBuf& mask) const override
 		{
 			buf.CopyFrom(s_Buf_CPopulationManager_OnCurrencyCollected);
 			
+#ifndef PLATFORM_64BITS
+			mask.SetRange(0x05 + 2, 1, 0x00);
+			mask.SetRange(0x0c + 2, 1, 0x00);
+			mask.SetRange(0x13 + 2, 1, 0x00);
+#endif
 			
 			return true;
 		}

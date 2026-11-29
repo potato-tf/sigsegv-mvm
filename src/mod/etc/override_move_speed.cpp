@@ -20,7 +20,7 @@ namespace Mod::Etc::Override_Move_Speed
 #ifdef PLATFORM_64BITS
 		0xc7, 0x45, 0x3c, 0x00, 0x00, 0x02, 0x44,  // +0x0000 mov     dword ptr [r13+3Ch], 44020000h
 #else
-		0xc7, 0x47, 0x3c, 0x00, 0x00, 0x02, 0x44, // +0000 mov dword ptr [edi+0x3c],520.0f
+		0xc7, 0x40, 0x3c, 0x00, 0x00, 0x02, 0x44, // +0000 mov dword ptr [eax+0x3c],520.0f
 #endif
 	};
 	
@@ -35,6 +35,11 @@ namespace Mod::Etc::Override_Move_Speed
 		virtual bool GetVerifyInfo(ByteBuf& buf, ByteBuf& mask) const override
 		{
 			buf.CopyFrom(s_Buf_Server);
+			
+#ifndef PLATFORM_64BITS
+			/* allow any 3-bit base register code */
+			mask[0x00 + 1] = 0b11111000;
+#endif
 			
 			return true;
 		}
