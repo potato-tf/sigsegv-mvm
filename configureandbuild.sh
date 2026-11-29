@@ -52,6 +52,44 @@ dos2unix_files()
     done
 }
 
+update_gamedata_from_server()
+{
+    local py="${PYTHON:-python3}"
+    local script="${REPO_DIR}/update_gamedata_symbols.py"
+    local bin32="${GAMESERVER_DIR}/bin/server_srv.so"
+    local bin64="${GAMESERVER_DIR}/bin/linux64/server_srv.so"
+    local steam="${GAMESERVER_DIR}/steam.inf"
+
+    if [ ! -f "$script" ]; then
+        log "gamedata symbol updater not found; skipping"
+        return 0
+    fi
+    if ! command -v "$py" >/dev/null 2>&1; then
+        log "python3 not found; skipping gamedata symbol update"
+        return 0
+    fi
+    if [ ! -f "$bin32" ] && [ ! -f "$bin64" ]; then
+        log "No server_srv.so under ${GAMESERVER_DIR}/bin; skipping gamedata symbol update"
+        return 0
+    fi
+
+    # Linux resolves these entries by symbol name. addr/build stay unchanged:
+    # those fields are the Windows fixed-address path.
+    local -a args=(--gamedata "${REPO_DIR}/gamedata/sigsegv")
+    if [ -f "$bin32" ]; then
+        args+=(--bin "$bin32")
+    fi
+    if [ -f "$bin64" ]; then
+        args+=(--bin64 "$bin64")
+    fi
+    if [ -f "$steam" ]; then
+        args+=(--steam-inf "$steam")
+    fi
+
+    log "Updating gamedata symbols from ${GAMESERVER_DIR}"
+    "$py" "$script" "${args[@]}"
+}
+
 normalize_repo_scripts()
 {
     log "Normalizing line endings in build scripts"
@@ -89,24 +127,32 @@ run_on_host()
     log "Pulling ${DOCKER_IMAGE}..."
     docker pull "$DOCKER_IMAGE"
 
+    # Snap Docker cannot mount /var (its /var is read-only), so read the
+    # server binaries here and let the container see the updated gamedata
+    # through the BUILD_ROOT mount.
+    update_gamedata_from_server
+
     log "Starting build container (mode=${MODE}, full_rebuild=${FULL_REBUILD})..."
     dos2unix_files "${REPO_DIR}/configureandbuild.sh"
 
     local docker_rc=0
-    docker run --rm \
-        --entrypoint bash \
-        -v "${BUILD_ROOT}:${BUILD_ROOT}" \
-        -w "${REPO_DIR}" \
-        -e SIGMOD_DOCKER_BUILD=1 \
-        -e MODE="${MODE}" \
-        -e FULL_REBUILD="${FULL_REBUILD}" \
-        -e GAMESERVER_DIR="${GAMESERVER_DIR}" \
-        -e MAX_AMBUILD_JOBS="${MAX_AMBUILD_JOBS}" \
-        -e REPO_DIR="${REPO_DIR}" \
-        -e BUILD_ROOT="${BUILD_ROOT}" \
-        "$DOCKER_IMAGE" \
-        -c "command -v dos2unix >/dev/null && dos2unix '${REPO_DIR}/configureandbuild.sh' || sed -i 's/\\r\$//' '${REPO_DIR}/configureandbuild.sh'; SIGMOD_DOCKER_BUILD=1 bash '${REPO_DIR}/configureandbuild.sh'" \
-        || docker_rc=$?
+    local -a docker_args=(
+        --rm
+        --entrypoint bash
+        -v "${BUILD_ROOT}:${BUILD_ROOT}"
+        -w "${REPO_DIR}"
+        -e SIGMOD_DOCKER_BUILD=1
+        -e SIGMOD_GAMEDATA_UPDATED=1
+        -e MODE="${MODE}"
+        -e FULL_REBUILD="${FULL_REBUILD}"
+        -e GAMESERVER_DIR="${GAMESERVER_DIR}"
+        -e MAX_AMBUILD_JOBS="${MAX_AMBUILD_JOBS}"
+        -e REPO_DIR="${REPO_DIR}"
+        -e BUILD_ROOT="${BUILD_ROOT}"
+        "$DOCKER_IMAGE"
+        -c "command -v dos2unix >/dev/null && dos2unix '${REPO_DIR}/configureandbuild.sh' || sed -i 's/\\r\$//' '${REPO_DIR}/configureandbuild.sh'; SIGMOD_DOCKER_BUILD=1 bash '${REPO_DIR}/configureandbuild.sh'"
+    )
+    docker run "${docker_args[@]}" || docker_rc=$?
 
     if [ "$docker_rc" -ne 0 ]; then
         echo "Docker build failed (exit ${docker_rc})." >&2
@@ -203,6 +249,7 @@ deploy_to_gameserver()
 {
     log "Deploying package to ${GAMESERVER_DIR}"
     cp -rf "${REPO_DIR}/build/release/package/"* "${GAMESERVER_DIR}/"
+    cp -rf "${REPO_DIR}/gamedata" "${GAMESERVER_DIR}/addons/sourcemod/"
 }
 
 run_in_container()
@@ -211,6 +258,9 @@ run_in_container()
     git config --global --add safe.directory '*'
 
     normalize_repo_scripts
+    if [ -z "${SIGMOD_GAMEDATA_UPDATED:-}" ]; then
+        update_gamedata_from_server
+    fi
 
     if [ "$FULL_REBUILD" = "y" ]; then
         log "Full rebuild: clearing alliedmodders and native libs"

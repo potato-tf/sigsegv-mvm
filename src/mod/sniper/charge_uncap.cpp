@@ -8,7 +8,11 @@ namespace Mod::Sniper::Charge_Uncap
 	
 	constexpr uint8_t s_Buf_CTFSniperRifle[] = {
 		0xf3, 0x0f, 0x5f, 0xc1,                         // +0000  maxss xmm0,xmm1
+#ifdef PLATFORM_64BITS
 		0xf3, 0x0f, 0x5d, 0x05, 0x30, 0x97, 0x2a, 0x01, // +0004  minss xmm0,[100.0f]
+#else
+		0xf3, 0x0f, 0x5d, 0x83, 0x40, 0x82, 0xac, 0xff, // +0004  minss xmm0,[ebx+100.0f]
+#endif
 		0xf3, 0x0f, 0x11, 0x45, 0xc8,                   // +000C  movss [ebp-0x38],xmm0
 		0xf3, 0x0f, 0x59, 0x40, 0x10,                   // +0011  mulss xmm0,dword ptr [eax+0x10]
 		//0x8d, 0x83, 0x0C, 0x08, 0x00, 0x00,             // +0016  lea eax, dword ptr [ebx+m_flChargedDamage]
@@ -54,10 +58,18 @@ namespace Mod::Sniper::Charge_Uncap
 	};
 	
 	constexpr uint8_t s_Buf_CTFSniperRifleClassic[] = {
+#ifdef PLATFORM_64BITS
 		0xf3, 0x0f, 0x5f, 0xc1,                         // +0000  maxss xmm0,xmm1
 		0xf3, 0x0f, 0x5d, 0x05, 0x90, 0xad, 0x1f, 0x01, // +0004  minss xmm0,[100.0f]
 		0xf3, 0x0f, 0x11, 0x45, 0xc8,                   // +000C  movss [ebp-0x38],xmm0
 		0xf3, 0x0f, 0x59, 0x40, 0x10,                   // +0011  mulss xmm0,dword ptr [eax+0x10]
+#else
+		0xf3, 0x0f, 0x5f, 0xc1,                         // +0000  maxss xmm0,xmm1
+		0x8b, 0x00,                                     // +0004  mov eax,[eax]
+		0xf3, 0x0f, 0x5d, 0x83, 0x40, 0x82, 0xac, 0xff, // +0006  minss xmm0,[ebx+100.0f]
+		0xf3, 0x0f, 0x11, 0x45, 0xe4,                   // +000E  movss [ebp-0x1c],xmm0
+		0xf3, 0x0f, 0x59, 0x40, 0x10,                   // +0013  mulss xmm0,dword ptr [eax+0x10]
+#endif
 		//0x8d, 0x83, 0xdc, 0x07, 0x00, 0x00,             // +0016  lea eax,[ebx+m_flChargedDamage]
 		//0xf3, 0x0f, 0x58, 0x83, 0xdc, 0x07, 0x00, 0x00, // +001C  addss xmm0,dword ptr [ebx+m_flChargedDamage]
 		//0xc7, 0x44, 0x24, 0x08, 0x04, 0x00, 0x00, 0x00, // +0024  mov dword ptr [esp+8],4
@@ -80,8 +92,13 @@ namespace Mod::Sniper::Charge_Uncap
 			//buf.SetDword(0x16 + 2, (uint32_t)off__CTFSniperRifle_m_flChargedDamage);
 			//buf.SetDword(0x1c + 4, (uint32_t)off__CTFSniperRifle_m_flChargedDamage);
 			
+#ifdef PLATFORM_64BITS
 			mask.SetRange(0x04 + 4, 4, 0x00);
 			mask.SetRange(0x0c + 4, 1, 0x00);
+#else
+			mask.SetRange(0x06 + 4, 4, 0x00);
+			mask.SetRange(0x0e + 4, 1, 0x00);
+#endif
 			//mask.SetRange(0x33 + 4, 4, 0x00);
 			
 			return true;
@@ -90,8 +107,13 @@ namespace Mod::Sniper::Charge_Uncap
 		virtual bool GetPatchInfo(ByteBuf& buf, ByteBuf& mask) const override
 		{
 			/* NOP out the MINSS instruction */
+#ifdef PLATFORM_64BITS
 			buf .SetRange(0x04, 8, 0x90);
 			mask.SetRange(0x04, 8, 0xff);
+#else
+			buf .SetRange(0x06, 8, 0x90);
+			mask.SetRange(0x06, 8, 0xff);
+#endif
 			
 			return true;
 		}

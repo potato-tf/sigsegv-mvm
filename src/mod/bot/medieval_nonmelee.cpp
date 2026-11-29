@@ -13,6 +13,12 @@ namespace Mod::Bot::Medieval_NonMelee
 		0x0f, 0xb6, 0x80, 0x1b, 0x0d, 0x00, 0x00,  // +0x000a movzx   eax, byte ptr [rax+0D1Bh]
 		0x84, 0xc0,                                // +0x0011 test    al, al
 		0x75, 0x2a,                                // +0x0013 jnz     short loc_1038FF0
+#elif defined _LINUX
+		0x8d, 0x83, 0xfc, 0xcd, 0x0a, 0x00,       // +0000  lea eax,[ebx+g_pGameRules@GOTOFF]
+		0x8b, 0x00,                               // +0006  mov eax,[eax]
+		0x0f, 0xb6, 0x80, 0x00, 0x00, 0x00, 0x00, // +0008  movzx eax,byte ptr [eax+m_bPlayingMedieval]
+		0x84, 0xc0,                               // +000F  test al,al
+		0x75, 0x00,                               // +0011  jnz +0xXX
 #else
 		0xa1, 0x00, 0x00, 0x00, 0x00,             // +0000  mov eax,[g_pGameRules]
 		0x0f, 0xb6, 0x80, 0x00, 0x00, 0x00, 0x00, // +0005  movzx eax,byte ptr [eax+m_bPlayingMedieval]
@@ -29,7 +35,7 @@ namespace Mod::Bot::Medieval_NonMelee
 		
 #if defined _LINUX
 		virtual uint32_t GetFuncOffMin() const override { return 0x0000; }
-		virtual uint32_t GetFuncOffMax() const override { return 0x0120; } // @ 0x00b0
+		virtual uint32_t GetFuncOffMax() const override { return 0x0120; } // @ 0x0085
 #elif defined _WINDOWS
 		virtual uint32_t GetFuncOffMin() const override { return 0x0000; }
 		virtual uint32_t GetFuncOffMax() const override { return 0x00c0; } // @ 0x0071
@@ -49,6 +55,11 @@ namespace Mod::Bot::Medieval_NonMelee
 			mask.SetRange(0x00 + 3, 4, 0x00);
 			mask.SetRange(0x03 + 1, 4, 0x00);
 			mask.SetRange(0x13 + 1, 1, 0x00);
+#elif defined _LINUX
+			buf.SetDword(0x08 + 3, (uint32_t)off_CTFGameRules_m_bPlayingMedieval);
+			
+			mask.SetRange(0x00 + 2, 4, 0x00);
+			mask.SetRange(0x11 + 1, 1, 0x00);
 #else
 			buf.SetDword(0x00 + 1, (uint32_t)&g_pGameRules.GetRef());
 			buf.SetDword(0x05 + 3, (uint32_t)off_CTFGameRules_m_bPlayingMedieval);
@@ -64,6 +75,9 @@ namespace Mod::Bot::Medieval_NonMelee
 #ifdef PLATFORM_64BITS
 			buf .SetRange(0x13, 2, 0x90);
 			mask.SetRange(0x13, 2, 0xff);
+#elif defined _LINUX
+			buf .SetRange(0x11, 2, 0x90);
+			mask.SetRange(0x11, 2, 0xff);
 #else
 			buf .SetRange(0x0e, 2, 0x90);
 			mask.SetRange(0x0e, 2, 0xff);

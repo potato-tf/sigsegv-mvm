@@ -44,9 +44,9 @@ If you are building in WSL, you may need to edit your `/etc/resolv.conf` and set
 - `max_ambuild_jobs`: the maximum number of jobs to run in parallel.  Defaults to all CPU threads as reported by `nproc`.
 
 ## Manual Build
-This extension requires gcc 13 to build
+This extension requires gcc 15 to build
 
-Ubuntu 20.04 docker image with gcc 13 and other dependencies already installed (skip to step 3): rafradek/ubuntu2004dev:latest 
+Ubuntu 20.04 docker image with gcc 15 and other dependencies already installed (skip to step 3): rafradek/ubuntu2004dev:latest 
 
 On Ubuntu 24.04:
 

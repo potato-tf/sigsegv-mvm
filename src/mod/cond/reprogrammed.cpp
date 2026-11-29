@@ -28,18 +28,33 @@ namespace Mod::Cond::Reprogrammed
 		0x48, 0x89, 0x85, 0x58, 0xff, 0xff, 0xff,        // +0x002d mov     [rbp+var_A8], rax
 		0xe8,                                            // +0x0034 call    _Z14CollectPlayersI9CTFPlayerEiP10CUtlVectorIPT_10CUtlMemoryIS3_iEEibb_isra_0_13; CollectPlayers<CTFPlayer>(CUtlVector<CTFPlayer *,CUtlMemory<CTFPlayer *,int>> *,int,bool,bool) [clone]
 #else
-		0xB9, 0x01, 0x00, 0x00, 0x00,                   // +0000  mov     ecx, 1
-		0xBA, 0x03, 0x00, 0x00, 0x00,                   // +0005  mov     edx, 3
-		0xC7, 0x45, 0xB8, 0x00, 0x00, 0x00, 0x00,       // +000A  mov     dword ptr [ebp-48h], 0
-		0x6A, 0x00,                                     // +0011  push    0
-		0x8D, 0x45, 0xB8,                               // +0013  lea     eax, [ebp-48h]
-		0xc7, 0x45, 0xac, 0x00, 0x00, 0x00, 0x00,       // +0016  mov [ebp-0x54],0x00000000
-		0xc7, 0x45, 0xb0, 0x00, 0x00, 0x00, 0x00,       // +001D  mov [ebp-0x50],0x00000000
-		0xc7, 0x45, 0xb4, 0x00, 0x00, 0x00, 0x00,       // +0024  mov [ebp-0x4c],0x00000000
-		0xc7, 0x45, 0xb8, 0x00, 0x00, 0x00, 0x00,       // +002b  mov [ebp-0x48],0x00000000
-		0xe8,                                           // +0032  call CollectPlayers<CTFPlayer>
+		0xb9, 0x01, 0x00, 0x00, 0x00,                   // +0000  mov     ecx, 1
+		0xc7, 0x45, 0xc8, 0x00, 0x00, 0x00, 0x00,       // +0005  mov     dword ptr [ebp-38h], 0
+		0xba, 0x03, 0x00, 0x00, 0x00,                   // +000C  mov     edx, 3
+		0x8d, 0x45, 0xb8,                               // +0011  lea     eax, [ebp-48h]
+		0xc7, 0x45, 0xb8, 0x00, 0x00, 0x00, 0x00,       // +0014  mov     dword ptr [ebp-48h], 0
+		0xc7, 0x45, 0xbc, 0x00, 0x00, 0x00, 0x00,       // +001B  mov     dword ptr [ebp-44h], 0
+		0xc7, 0x45, 0xc0, 0x00, 0x00, 0x00, 0x00,       // +0022  mov     dword ptr [ebp-40h], 0
+		0xc7, 0x45, 0xc4, 0x00, 0x00, 0x00, 0x00,       // +0029  mov     dword ptr [ebp-3Ch], 0
+		0x89, 0x85, 0x64, 0xff, 0xff, 0xff,             // +0030  mov     [ebp-9Ch], eax
+		0x6a, 0x00,                                     // +0036  push    0
+		0xe8,                                           // +0038  call CollectPlayers<CTFPlayer>
 #endif
 	};
+	
+#ifndef PLATFORM_64BITS
+	constexpr uint8_t s_Buf_UpdateMissionDestroySentries[] = {
+		0xb9, 0x01, 0x00, 0x00, 0x00,                   // +0000  mov     ecx, 1
+		0xc7, 0x45, 0xc0, 0x00, 0x00, 0x00, 0x00,       // +0005  mov     dword ptr [ebp-40h], 0
+		0xba, 0x03, 0x00, 0x00, 0x00,                   // +000C  mov     edx, 3
+		0xc7, 0x45, 0xc8, 0x00, 0x00, 0x00, 0x00,       // +0011  mov     dword ptr [ebp-38h], 0
+		0xc7, 0x45, 0xb8, 0x00, 0x00, 0x00, 0x00,       // +0018  mov     dword ptr [ebp-48h], 0
+		0xc7, 0x45, 0xc4, 0x00, 0x00, 0x00, 0x00,       // +001F  mov     dword ptr [ebp-3Ch], 0
+		0x89, 0x85, 0x48, 0xff, 0xff, 0xff,             // +0026  mov     [ebp-0B8h], eax
+		0x6a, 0x00,                                     // +002C  push    0
+		0xe8,                                           // +002E  call CollectPlayers<CTFPlayer>
+	};
+#endif
 	
 	struct CPatch_CMissionPopulator_UpdateMission : public CPatch
 	{
@@ -47,7 +62,7 @@ namespace Mod::Cond::Reprogrammed
 		
 		virtual const char *GetFuncName() const override { return "CMissionPopulator::UpdateMission"; }
 		virtual uint32_t GetFuncOffMin() const override  { return 0x0000; }
-		virtual uint32_t GetFuncOffMax() const override  { return 0x0200; } // @ 0x0100
+		virtual uint32_t GetFuncOffMax() const override  { return 0x0200; } // @ 0x009e
 		
 		virtual bool GetVerifyInfo(ByteBuf& buf, ByteBuf& mask) const override
 		{
@@ -59,12 +74,13 @@ namespace Mod::Cond::Reprogrammed
 			mask.SetRange(0x25 + 3, 1, 0x00);
 			mask.SetRange(0x2d + 3, 4, 0x00);
 #else
-			mask.SetRange(0x0a + 2, 5, 0x00);
-			mask.SetRange(0x13 + 2, 1, 0x00);
-			mask.SetRange(0x16 + 2, 1, 0x00);
-			mask.SetRange(0x1d + 2, 1, 0x00);
-			mask.SetRange(0x24 + 2, 1, 0x00);
-			mask.SetRange(0x2b + 2, 1, 0x00);
+			mask.SetRange(0x05 + 2, 1, 0x00);
+			mask.SetRange(0x11 + 2, 1, 0x00);
+			mask.SetRange(0x14 + 2, 1, 0x00);
+			mask.SetRange(0x1b + 2, 1, 0x00);
+			mask.SetRange(0x22 + 2, 1, 0x00);
+			mask.SetRange(0x29 + 2, 1, 0x00);
+			mask.SetRange(0x30 + 2, 4, 0x00);
 #endif
 			
 			return true;
@@ -77,13 +93,17 @@ namespace Mod::Cond::Reprogrammed
 			buf .SetDword(0x0d + 1, TEAM_ANY);
 			mask.SetDword(0x0d + 1, 0xffffffff);
 #else
-			buf .SetDword(0x05 + 1, TEAM_ANY);
-			mask.SetDword(0x05 + 1, 0xffffffff);
+			buf .SetDword(0x0c + 1, TEAM_ANY);
+			mask.SetDword(0x0c + 1, 0xffffffff);
 #endif
 			return true;
 		}
+		
+	protected:
+		CPatch_CMissionPopulator_UpdateMission(int len) : CPatch(len) {}
 	};
 	
+#ifdef PLATFORM_64BITS
 	struct CPatch_CMissionPopulator_UpdateMissionDestroySentries : public CPatch_CMissionPopulator_UpdateMission
 	{
 		virtual const char *GetFuncName() const override { return "CMissionPopulator::UpdateMissionDestroySentries"; }
@@ -92,6 +112,30 @@ namespace Mod::Cond::Reprogrammed
 		
 		/* exact same pattern matching and replacment as the other patch */
 	};
+#else
+	struct CPatch_CMissionPopulator_UpdateMissionDestroySentries : public CPatch_CMissionPopulator_UpdateMission
+	{
+		CPatch_CMissionPopulator_UpdateMissionDestroySentries() : CPatch_CMissionPopulator_UpdateMission(sizeof(s_Buf_UpdateMissionDestroySentries)) {}
+		
+		virtual const char *GetFuncName() const override { return "CMissionPopulator::UpdateMissionDestroySentries"; }
+		virtual uint32_t GetFuncOffMin() const override  { return 0x0000; }
+		virtual uint32_t GetFuncOffMax() const override  { return 0x0800; } // @ 0x02ec
+		
+		/* same replacement as the other patch, but the instructions around it are laid out differently */
+		virtual bool GetVerifyInfo(ByteBuf& buf, ByteBuf& mask) const override
+		{
+			buf.CopyFrom(s_Buf_UpdateMissionDestroySentries);
+			
+			mask.SetRange(0x05 + 2, 1, 0x00);
+			mask.SetRange(0x11 + 2, 1, 0x00);
+			mask.SetRange(0x18 + 2, 1, 0x00);
+			mask.SetRange(0x1f + 2, 1, 0x00);
+			mask.SetRange(0x26 + 2, 4, 0x00);
+			
+			return true;
+		}
+	};
+#endif
 	
 	
 	constexpr uint8_t s_Buf_CheckStuck[] = {
@@ -194,10 +238,10 @@ namespace Mod::Cond::Reprogrammed
 		0x41, 0x83, 0xff, 0xfe,                    // +0x000d cmp     r15d, 0FFFFFFFEh
 		0x74, 0x0d,                                // +0x0011 jz      short loc_BF8E76
 #else
-		0x83, 0xbb, 0x8c, 0x0e, 0x00, 0x00, 0x02,  // +0x0000 cmp     dword ptr [ebx+0E8Ch], 2
-		0x74, 0x70,                                // +0x0007 jz      short loc_971E40
-		0x83, 0xbd, 0xb4, 0xfe, 0xff, 0xff, 0xfe,  // +0x0009 cmp     [ebp+var_14C], 0FFFFFFFEh
-		0x74, 0x14,                                // +0x0010 jz      short loc_971DED
+		0x83, 0xbf, 0x8c, 0x0e, 0x00, 0x00, 0x02,  // +0x0000 cmp     dword ptr [edi+0E8Ch], 2
+		0x74, 0x7b,                                // +0x0007 jz      short loc_CD6710
+		0x83, 0xbd, 0xb0, 0xfe, 0xff, 0xff, 0xfe,  // +0x0009 cmp     [ebp+var_150], 0FFFFFFFEh
+		0x74, 0x26,                                // +0x0010 jz      short loc_CD66C4
 #endif
 	};
 	
@@ -207,7 +251,7 @@ namespace Mod::Cond::Reprogrammed
 		
 		virtual const char *GetFuncName() const override { return "CTFPistol_ScoutPrimary::Push"; }
 		virtual uint32_t GetFuncOffMin() const override  { return 0x0060; }
-		virtual uint32_t GetFuncOffMax() const override  { return 0x0160; } // @ 0x0110
+		virtual uint32_t GetFuncOffMax() const override  { return 0x0160; } // @ 0x014c
 		
 		virtual bool GetVerifyInfo(ByteBuf& buf, ByteBuf& mask) const override
 		{

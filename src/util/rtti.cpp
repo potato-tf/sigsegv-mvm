@@ -22,6 +22,31 @@ namespace RTTI
 	static std::unordered_map<std::string, VTableInfo> s_VTInfo;
 	
 	
+	/* A vtable's size is estimated as the distance to the next known vtable.
+	 * That estimate must not leave the section the vtable is in: after the last
+	 * vtable of a library come .dynamic, .got, .got.plt and .data, and any
+	 * pointer found there would be mistaken for (and hooked as) a vtable slot. */
+	static size_t EstimateVTableSize(uintptr_t vt, uintptr_t vt_next)
+	{
+		uintptr_t vt_end = vt_next;
+		
+		/* ask each library's section table directly rather than LibMgr::WhichLibAtAddr:
+		 * a library's recorded address range only covers its executable segment, which
+		 * the data sections holding the vtables lie outside of */
+		for (auto lib : {Library::SERVER, Library::ENGINE, Library::TIER0, Library::CLIENT}) {
+			if (!LibMgr::HaveLib(lib)) continue;
+			
+			const SegInfo *seg = LibMgr::GetInfo(lib).FindSegAtAddr(vt);
+			if (seg != nullptr) {
+				vt_end = Min(vt_end, seg->AddrEnd());
+				break;
+			}
+		}
+		
+		return Min((size_t)(vt_end - vt), sizeof(size_t) * 2048);
+	}
+	
+	
 	void PreLoad()
 	{
 		DevMsg("RTTI::PreLoad BEGIN\n");
@@ -284,7 +309,7 @@ namespace RTTI
 		size_t prevPtr = 0U;
 		for (auto &[ptr, name] : vtSwapped) {
 			if (!prevName.empty()) {
-				s_VTInfo.emplace(prevName, VTableInfo((void **)prevPtr, Clamp(ptr - prevPtr, (size_t) 0U, sizeof(size_t) * 2048)));
+				s_VTInfo.emplace(prevName, VTableInfo((void **)prevPtr, EstimateVTableSize(prevPtr, ptr)));
 			}
 			prevName = name;
 			prevPtr = ptr;

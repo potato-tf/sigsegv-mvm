@@ -13,9 +13,10 @@ namespace Mod::MvM::Gib_Improvements
 		0x80, 0xb8, 0x1e, 0x0d, 0x00, 0x00, 0x00,  // +0x000a cmp     byte ptr [rax+0D1Eh], 0
 		0x0f, 0x85, 0x39, 0x01, 0x00, 0x00,        // +0x0011 jnz     loc_11B6258
 #else
-		0xa1, 0x5c, 0x6c, 0x70, 0x01,             // +0000  mov eax,ds:g_pGameRules
-		0x80, 0xb8, 0x7a, 0x09, 0x00, 0x00, 0x00, // +0005  cmp byte ptr [eax+m_bPlayingMannVsMachine],0x0
-		0x0F, 0x85, 0x26, 0x01, 0x00, 0x00        // +000C  jnz +0xXX
+		0x8d, 0x83, 0xfc, 0xcd, 0x0a, 0x00,       // +0000  lea eax,[ebx+g_pGameRules@GOTOFF]
+		0x8b, 0x00,                               // +0006  mov eax,[eax]
+		0x80, 0xb8, 0x72, 0x0c, 0x00, 0x00, 0x00, // +0008  cmp byte ptr [eax+m_bPlayingMannVsMachine],0x0
+		0x0f, 0x85, 0xeb, 0x00, 0x00, 0x00,       // +000F  jnz +0xXX
 #endif
 	};
 	
@@ -25,7 +26,7 @@ namespace Mod::MvM::Gib_Improvements
 		
 		virtual const char *GetFuncName() const override { return "CTFPlayer::ShouldGib"; }
 		virtual uint32_t GetFuncOffMin() const override  { return 0x0000; }
-		virtual uint32_t GetFuncOffMax() const override  { return 0x0080; } // @ 0x0028
+		virtual uint32_t GetFuncOffMax() const override  { return 0x0080; } // @ 0x0030
 		
 		virtual bool GetVerifyInfo(ByteBuf& buf, ByteBuf& mask) const override
 		{
@@ -40,13 +41,10 @@ namespace Mod::MvM::Gib_Improvements
 			mask.SetRange(0x00 + 3, 4, 0x00);
 			mask.SetRange(0x11 + 2, 4, 0x00);
 #else
-			void *addr__g_pGameRules = AddrManager::GetAddr("g_pGameRules");
-			if (addr__g_pGameRules == nullptr) return false;
+			buf.SetDword(0x08 + 2, (uint32_t)off__CTFGameRules_m_bPlayingMannVsMachine);
 			
-			buf.SetDword(0x00 + 1, (uint32_t)addr__g_pGameRules);
-			buf.SetDword(0x05 + 2, (uint32_t)off__CTFGameRules_m_bPlayingMannVsMachine);
-			
-			mask.SetRange(0x0c + 2, 4, 0x00);
+			mask.SetRange(0x00 + 2, 4, 0x00);
+			mask.SetRange(0x0f + 2, 4, 0x00);
 #endif
 			return true;
 		}
@@ -58,8 +56,8 @@ namespace Mod::MvM::Gib_Improvements
 			buf .SetRange(0x11, 6, 0x90);
 			mask.SetRange(0x11, 6, 0xff);
 #else
-			buf .SetRange(0x0c, 6, 0x90);
-			mask.SetRange(0x0c, 6, 0xff);
+			buf .SetRange(0x0f, 6, 0x90);
+			mask.SetRange(0x0f, 6, 0xff);
 #endif
 			
 			return true;
