@@ -393,14 +393,12 @@
 				{
 					type "sym"
 					sym  "_Z12NET_SendLongP11INetChanneliiP27ISteamNetworkingFakeUDPPortPKciPK8sockaddrii"
-					sym64 "_Z12NET_SendLongP11INetChanneliiPKciPK8sockaddrii"
 					lib  "engine"
 				}
 				"NET_SendTo"
 				{
 					type "sym"
 					sym  "_Z10NET_SendTobiP27ISteamNetworkingFakeUDPPortPKciPK8sockaddrii"
-					sym64 "_Z10NET_SendTobiPKciPK8sockaddrii"
 					lib  "engine"
 				}
 				"CNetChan::GetMaxRoutablePayloadSize"
@@ -1139,108 +1137,91 @@
 					type "sym"
 					sym  "_ZN12CTFGameRules21SetCustomUpgradesFileER11inputdata_t"
 				}
-				// GCC 14 ELF32 uses the complete functions; retain the legacy x64 lookups.
+				// GCC 14 uses the complete functions;
 				"CTFGameRules::DropSpellPickup [clone]"
 				{
-					type "sym regex"
+					type "sym"
 					sym "_ZNK12CTFGameRules15DropSpellPickupERK6Vectori"
-					sym64 "_ZNK12CTFGameRules15DropSpellPickupERK6Vectori\\.part\\..*"
 				}
 				"CBaseObject::FindBuildPointOnPlayer [clone]"
 				{
-					type "sym regex"
+					type "sym"
 					sym "_ZN11CBaseObject22FindBuildPointOnPlayerEP9CTFPlayerP11CBasePlayerRfR6Vector"
-					sym64 "_ZN11CBaseObject22FindBuildPointOnPlayerEP9CTFPlayerP11CBasePlayerRfR6Vector\\.part\\..*"
 				}
 				"PassServerEntityFilter [clone]"
 				{
-					type "sym regex"
+					type "sym"
 					sym "_Z22PassServerEntityFilterPK13IHandleEntityS1_"
-					sym64 "_Z22PassServerEntityFilterPK13IHandleEntityS1_\\.part\\..*"
 				}
 				"CTFPlayer::AddObject [clone]"
 				{
-					type "sym regex"
+					type "sym"
 					sym "_ZN9CTFPlayer9AddObjectEP11CBaseObject"
-					sym64 "_ZN9CTFPlayer9AddObjectEP11CBaseObject\\.part\\..*"
 				}
 				"CObjectTeleporter::PlayerCanBeTeleported [clone]"
 				{
-					type "sym regex"
+					type "sym"
 					sym "_ZN17CObjectTeleporter21PlayerCanBeTeleportedEP9CTFPlayer"
-					sym64 "_ZN17CObjectTeleporter21PlayerCanBeTeleportedEP9CTFPlayer\\.part\\..*"
 				}
 				"CVoteController::IsValidVoter [clone]"
 				{
-					type "sym regex"
+					type "sym"
 					sym "_ZN15CVoteController12IsValidVoterEP11CBasePlayer"
-					sym64 "_ZN15CVoteController12IsValidVoterEP11CBasePlayer\\.part\\..*"
 				}
 				"CUpgrades::ApplyUpgradeToItem [clone]"
 				{
-					type "sym regex"
+					type "sym"
 					sym "_ZN9CUpgrades18ApplyUpgradeToItemEP9CTFPlayerP13CEconItemViewiibb"
-					sym64 "_ZN9CUpgrades18ApplyUpgradeToItemEP9CTFPlayerP13CEconItemViewiibb\\.part\\..*"
 				}
 				"CTriggerHurt::HurtEntity [clone]"
 				{
-					type "sym regex"
+					type "sym"
 					sym "_ZN12CTriggerHurt10HurtEntityEP11CBaseEntityf"
-					sym64 "_ZN12CTriggerHurt10HurtEntityEP11CBaseEntityf\\.part\\..*"
 				}
 				"CUpgrades::PlayerPurchasingUpgrade [clone]"
 				{
-					type "sym regex"
+					type "sym"
 					sym "_ZN9CUpgrades23PlayerPurchasingUpgradeEP9CTFPlayeriibbb"
-					sym64 "_ZN9CUpgrades23PlayerPurchasingUpgradeEP9CTFPlayeriibbb\\.part\\..*"
 				}
 				"CTFKnife::CanPerformBackstabAgainstTarget [clone]"
 				{
-					type "sym regex"
+					type "sym"
 					sym "_ZN8CTFKnife31CanPerformBackstabAgainstTargetEP9CTFPlayer"
-					sym64 "_ZN8CTFKnife31CanPerformBackstabAgainstTargetEP9CTFPlayer\\.part\\..*"
 				}
 				"CGameMovement::GetPointContentsCached [clone]"
 				{
-					type "sym regex"
+					type "sym"
 					sym "_ZN13CGameMovement22GetPointContentsCachedERK6Vectori"
-					sym64 "_ZN13CGameMovement22GetPointContentsCachedERK6Vectori\\.part\\..*"
 				}
 				"CPopulationManager::Initialize [clone]"
 				{
-					type "sym regex"
+					type "sym"
 					sym "_ZN18CPopulationManager10InitializeEv"
-					sym64 "_ZN18CPopulationManager10InitializeEv\\.part\\..*"
 				}
 				"CTFPlayer::ItemsMatch [clone]"
 				{
-					type "sym regex"
+					type "sym"
 					sym "_ZN9CTFPlayer10ItemsMatchEP19TFPlayerClassData_tP13CEconItemViewS3_P13CTFWeaponBase"
-					sym64 "_ZN9CTFPlayer10ItemsMatchEP19TFPlayerClassData_tP13CEconItemViewS3_P13CTFWeaponBase\\.part\\..*"
 				}
 				"CTFRadiusDamageInfo::ApplyToEntity [clone]"
 				{
-					type "sym regex"
+					type "sym"
 					sym "_ZN19CTFRadiusDamageInfo13ApplyToEntityEP11CBaseEntity"
-					sym64 "_ZN19CTFRadiusDamageInfo13ApplyToEntityEP11CBaseEntity\\.part\\..*"
 				}
 				"CFuncNavCost::IsApplicableTo [clone]"
 				{
-					type "sym regex"
+					type "sym"
 					sym "_ZNK12CFuncNavCost14IsApplicableToEP20CBaseCombatCharacter"
-					sym64 "_ZNK12CFuncNavCost14IsApplicableToEP20CBaseCombatCharacter\\.part\\..*"
 				}
 				"CEconItemSchema::GetItemDefinitionByName [clone]"
 				{
-					type "sym regex"
+					type "sym"
 					sym "_ZN15CEconItemSchema23GetItemDefinitionByNameEPKc"
-					sym64 "_ZN15CEconItemSchema23GetItemDefinitionByNameEPKc\\.part\\..*"
 				}
 				"CTFGameMovement::ToggleParachute [clone]"
 				{
-					type "sym regex"
+					type "sym"
 					sym "_ZN15CTFGameMovement15ToggleParachuteEv"
-					sym64 "_ZN15CTFGameMovement15ToggleParachuteEv\\.part\\..*"
 				}
 				"CollectPlayers<CTFPlayer>"
 				{
