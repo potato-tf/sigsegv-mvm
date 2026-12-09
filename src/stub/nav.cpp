@@ -330,13 +330,15 @@ struct CExtract_CTFNavArea_m_nAttributes : public IExtract<TFNavAttributeType *>
 #if defined _LINUX
 
 static constexpr uint8_t s_Buf_CTFNavArea_m_IncursionDistances[] = {
-#ifdef PLATFORM_64BITS
-	0x48, 0x63, 0xc6,                                      // +0x0000 movsxd  rax, esi
-	0xf3, 0x0f, 0x10, 0x84, 0x87, 0x08, 0x02, 0x00, 0x00,  // +0x0003 movss   xmm0, dword ptr [rdi+rax*4+208h]
+#ifdef PLATFORM_64BITS // 4C 8D 86 ? ? ? ? F3 42 0F 10 44 87
+	0x4c, 0x8d, 0x86, 0x80, 0x00, 0x00, 0x00,	// +0x0000 lea     r8, [rsi+80h]
+	0xf3, 0x42, 0x0f, 0x10, 0x44, 0x87, 0x08,	// +0x0007 movss   xmm0, dword ptr [rdi+r8*4+8]
 #else
 	// GCC 14 ELF32: add array base in float elements to team index; load indexed distance.
-	0x8b, 0x45, 0x08, 0x83, 0xc7, 0x00, 0x31, 0xd2,
-	0xf3, 0x0f, 0x10, 0x04, 0xb8,
+	0x8b, 0x45, 0x08,				// +0x0000 mov     eax, [ebp+this]
+	0x83, 0xc7, 0x58,				// +0x0003 add     edi, 58h
+	0x31, 0xd2,						// +0x0006 xor     edx, edx
+	0xf3, 0x0f, 0x10, 0x04, 0xb8,	// +0x0008 movss   xmm0, dword ptr [eax+edi*4]
 #endif
 };
 
@@ -355,7 +357,7 @@ struct CExtract_CTFNavArea_m_IncursionDistances : public IExtract<IncursionOffse
 #ifdef PLATFORM_64BITS
 		buf.CopyFrom(s_Buf_CTFNavArea_m_IncursionDistances);
 		
-		mask.SetRange(0x03 + 5, 4, 0x00);
+		mask.SetRange(0x00 + 3, 4, 0x00);
 
 		
 		return true;
@@ -375,18 +377,21 @@ struct CExtract_CTFNavArea_m_IncursionDistances : public IExtract<IncursionOffse
 	}
 	virtual uint32_t GetExtractOffset() const override {
 #ifdef PLATFORM_64BITS
-		return 0x0003 + 5;
+		return 0x0000 + 3;
 #else
 		return 0x05;
 #endif
 	}
 
-#ifndef PLATFORM_64BITS
+
 	intptr_t ExtractPtrAsInt() const override
 	{
+#ifdef PLATFORM_64BITS
+		return IExtract<IncursionOffset>::ExtractPtrAsInt() * sizeof(float) + 8;
+#else
 		return IExtract<IncursionOffset>::ExtractPtrAsInt() * sizeof(float);
-	}
 #endif
+	}
 };
 
 #elif defined _WINDOWS

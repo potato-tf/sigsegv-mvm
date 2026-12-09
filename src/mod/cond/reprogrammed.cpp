@@ -232,11 +232,11 @@ namespace Mod::Cond::Reprogrammed
 	
 	
 	constexpr uint8_t s_Buf_CTFPistol_ScoutPrimary_Push[] = {
-#ifdef PLATFORM_64BITS
-		0x83, 0xbb, 0xac, 0x10, 0x00, 0x00, 0x02,  // +0x0000 cmp     dword ptr [rbx+10ACh], 2
-		0x0f, 0x84, 0x7d, 0x00, 0x00, 0x00,        // +0x0007 jz      loc_BF8EE0
-		0x41, 0x83, 0xff, 0xfe,                    // +0x000d cmp     r15d, 0FFFFFFFEh
-		0x74, 0x0d,                                // +0x0011 jz      short loc_BF8E76
+#ifdef PLATFORM_64BITS // 83 B9 ? ? ? ? ? 74 ? 41 83 FD
+		0x83, 0xb9, 0xac, 0x10, 0x00, 0x00, 0x02,  // +0x0000 cmp     dword ptr [rcx+10ACh], 2
+		0x74, 0x69,                                // +0x0007 jz      short loc_10A7578
+		0x41, 0x83, 0xfd, 0xfe,                    // +0x0009 cmp     r13d, 0FFFFFFFEh
+		0x74, 0x1b,                                // +0x000d jz      short loc_10A7530
 #else
 		0x83, 0xbf, 0x8c, 0x0e, 0x00, 0x00, 0x02,  // +0x0000 cmp     dword ptr [edi+0E8Ch], 2
 		0x74, 0x7b,                                // +0x0007 jz      short loc_CD6710
@@ -259,8 +259,8 @@ namespace Mod::Cond::Reprogrammed
 			
 #ifdef PLATFORM_64BITS
 			mask.SetRange(0x00 + 2, 4, 0x00);
-			mask.SetRange(0x07 + 2, 4, 0x00);
-			mask.SetRange(0x11 + 1, 1, 0x00);
+			mask.SetRange(0x07 + 1, 1, 0x00);
+			mask.SetRange(0x0d + 1, 1, 0x00);
 #else
 			mask.SetRange(0x00 + 2, 4, 0x00);
 			mask.SetRange(0x07 + 1, 1, 0x00);
@@ -275,8 +275,8 @@ namespace Mod::Cond::Reprogrammed
 		{
 			// Change jz to jnz (always jump)
 #ifdef PLATFORM_64BITS
-			buf[0x11] = 0x75;
-			mask[0x11] = 0xff;
+			buf[0x0d] = 0x75;
+			mask[0x0d] = 0xff;
 #else
 			buf[0x10] = 0x75;
 			mask[0x10] = 0xff;
