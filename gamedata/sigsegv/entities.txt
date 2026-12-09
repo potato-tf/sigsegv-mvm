@@ -160,6 +160,13 @@
 					sym64 "_ZThn32_N17CQuestItemTracker13FireGameEventEP10IGameEvent"
 				}
 
+				"CBotNPCArcher::D1Thunk"
+				{
+					type "sym"
+					sym  "_ZThn2188_N13CBotNPCArcherD1Ev"
+					sym64 "_ZThn2616_N13CBotNPCArcherD1Ev"
+				}
+
 				"findFileInDirCaseInsensitive"
 				{
 					type "sym"
@@ -447,7 +454,6 @@
 
 				"CBotNPCArcher::CBotNPCArcher" "_ZN13CBotNPCArcherC2Ev"
 				"CBotNPCArcher::GetIntentionInterface" "_ZNK13CBotNPCArcher21GetIntentionInterfaceEv"
-				"CBotNPCArcher::D1Thunk" "_ZThn2188_N13CBotNPCArcherD1Ev"
 				"CBotNPCArcher::Spawn" "_ZN13CBotNPCArcher5SpawnEv"
 
 				"CEconWearable::RemoveFrom" "_ZN13CEconWearable10RemoveFromEP11CBaseEntity"

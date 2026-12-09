@@ -151,10 +151,12 @@ struct CExtract_CTFPlayer_m_bFeigningDeath : public IExtract<uint32_t>
 };
 
 static constexpr uint8_t s_Buf_CTFPlayerShared_m_ConditionData[] = {
-#ifdef PLATFORM_64BITS
+#ifdef PLATFORM_64BITS // 49 8B 54 24 ? 48 8D 04 5B 48 8D 04 C2 F3 0F 10 40 ? 5B
 	0x49, 0x8b, 0x54, 0x24, 0x10,  // +0x0000 mov     rdx, [r12+10h]
 	0x48, 0x8d, 0x04, 0x5b,        // +0x0005 lea     rax, [rbx+rbx*2]
-	0x5b,                          // +0x0009 pop     rbx
+	0x48, 0x8D, 0x04, 0xC2,		   // +0x0009 lea     rax, [rdx+rax*8]
+	0xf3, 0x0f, 0x10, 0x40, 0x0c,  // +0x000d movss   xmm0, dword ptr [rax+0Ch]
+	0x5b,                          // +0x0012 pop     rbx
 #else
 	// GCC 14 ELF32: load vector storage; index 20-byte condition_source_t; load expiry.
 	0x8b, 0x57, 0x08, 0x8d, 0x04, 0xb6, 0x8d, 0x04,
@@ -174,6 +176,7 @@ struct CExtract_CTFPlayerShared_m_ConditionData : public IExtract<uint8_t>
 		buf.CopyFrom(s_Buf_CTFPlayerShared_m_ConditionData);
 		
 		mask.SetRange(0x00 + 4, 1, 0x00);
+		mask.SetRange(0x0d + 4, 1, 0x00);
 
 		return true;
 #else

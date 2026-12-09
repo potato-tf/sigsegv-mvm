@@ -5539,19 +5539,11 @@ namespace Mod::Attr::Custom_Attributes
 		return ret;
 	}
 
-#if defined PLATFORM_64BITS
-	DETOUR_DECL_MEMBER(bool, CTFPlayer_ItemsMatch, CEconItemView *pCurWeaponItem, CEconItemView *pNewWeaponItem, CTFWeaponBase *pWpnEntity)
-	{
-		return CTFPlayer_ItemsMatch_Func(DETOUR_MEMBER_CALL(pCurWeaponItem, pNewWeaponItem, pWpnEntity), reinterpret_cast<CTFPlayer *>(this), pCurWeaponItem, pNewWeaponItem, pWpnEntity);
-	}
-
-#else
 	DETOUR_DECL_MEMBER(bool, CTFPlayer_ItemsMatch, TFPlayerClassData_t *classData, CEconItemView *pCurWeaponItem, CEconItemView *pNewWeaponItem, CTFWeaponBase *pWpnEntity)
 	{
 		return CTFPlayer_ItemsMatch_Func(DETOUR_MEMBER_CALL(classData, pCurWeaponItem, pNewWeaponItem, pWpnEntity), reinterpret_cast<CTFPlayer *>(this), pCurWeaponItem, pNewWeaponItem, pWpnEntity);
 	}
 
-#endif
 	THINK_FUNC_DECL(MinigunClearSounds)
 	{
 		auto minigun = reinterpret_cast<CTFMinigun *>(this);

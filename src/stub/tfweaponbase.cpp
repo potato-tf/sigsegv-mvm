@@ -2,18 +2,11 @@
 #include "mem/extract.h"
 
 static constexpr uint8_t s_Buf_CTFWeaponBaseMelee_Holster[] = {
-#ifdef PLATFORM_64BITS
-	0x55,                                                        // +0x0000 push    rbp
-	0x48, 0x89, 0xe5,                                            // +0x0001 mov     rbp, rsp
-	0x41, 0x57,                                                  // +0x0004 push    r15
-	0x41, 0x56,                                                  // +0x0006 push    r14
-	0x41, 0x55,                                                  // +0x0008 push    r13
-	0x49, 0x89, 0xf5,                                            // +0x000a mov     r13, rsi
-	0x41, 0x54,                                                  // +0x000d push    r12
-	0x49, 0x89, 0xfc,                                            // +0x000f mov     r12, rdi
-	0x53,                                                        // +0x0012 push    rbx
-	0x48, 0x83, 0xec, 0x28,                                      // +0x0013 sub     rsp, 28h
-	0xc7, 0x87, 0x10, 0x0a, 0x00, 0x00, 0x00, 0x00, 0x80, 0xbf,  // +0x0017 mov     dword ptr [rdi+0A10h], 0BF800000h
+#ifdef PLATFORM_64BITS // C7 87 ? ? ? ? ? ? ? ? E8 ? ? ? ? 48 85 C0 74
+	0xc7, 0x87, 0x10, 0x0a, 0x00, 0x00, 0x00, 0x00, 0x80, 0xbf,	// +0x0000 mov     dword ptr [rdi+0A10h], 0BF800000h
+	0xe8, 0x2c, 0x9b, 0xfe, 0xff,								// +0x000a call    _ZNK13CTFWeaponBase14GetPlayerOwnerEv ; CTFWeaponBase::GetPlayerOwner(void)
+	0x48, 0x85, 0xc0,											// +0x000f test    rax, rax
+	0x74, 0x3a													// +0x0012 jz      short loc_10DA5B3
 #else
 	// GCC 14 ELF32: load this; reset smack time to -1; call GetPlayerOwner.
 	0x8b, 0x75, 0x08, 0xc7, 0x86, 0x00, 0x00, 0x00,
@@ -32,15 +25,10 @@ struct CExtract_CTFWeaponBaseMelee_Holster : public IExtract<uint32_t>
 	{
 #ifdef PLATFORM_64BITS
 		buf.CopyFrom(s_Buf_CTFWeaponBaseMelee_Holster);
-		
-		//buf.SetDword(0x0c + 1, (uint32_t)AddrManager::GetAddr("gpGlobals"));
-		
-		mask.SetRange(0x17 + 2, 4, 0x00);
-		mask.SetRange(0x13 + 3, 1, 0x00);
-		mask.SetRange(0x17 + 2, 1, 0x00);
 
-		//mask.SetRange(0x24 + 3, 4, 0x00);
-		//mask.SetRange(0x2b + 2, 4, 0x00);
+		mask.SetRange(0x00 + 2, 8, 0x00);
+		mask.SetRange(0x0a + 1, 4, 0x00);
+		mask.SetRange(0x12 + 1, 1, 0x00);
 		
 		return true;
 #else
@@ -56,15 +44,11 @@ struct CExtract_CTFWeaponBaseMelee_Holster : public IExtract<uint32_t>
 		return 0x0000;
 	}
 	virtual uint32_t GetFuncOffMax() const override    {
-#ifdef PLATFORM_64BITS
-		return 0x0000;
-#else
 		return 0x30;
-#endif
 	}
 	virtual uint32_t GetExtractOffset() const override {
 #ifdef PLATFORM_64BITS
-		return 0x0017 + 2;
+		return 0x0000 + 2;
 #else
 		return 0x05;
 #endif

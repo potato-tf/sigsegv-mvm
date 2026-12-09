@@ -5,11 +5,11 @@
 
 static constexpr uint8_t s_Buf_CTFBot_m_nMission[] = {
 #ifdef PLATFORM_64BITS
-	0x8b, 0x87, 0xfc, 0x2e, 0x00, 0x00,  // +0x0000 mov     eax, [rdi+2EFCh]
-	0x84, 0xd2,                          // +0x0006 test    dl, dl
-	0x89, 0xb7, 0xfc, 0x2e, 0x00, 0x00,  // +0x0008 mov     [rdi+2EFCh], esi
-	0x89, 0x87, 0x00, 0x2f, 0x00, 0x00,  // +0x000e mov     [rdi+2F00h], eax
-	0x74, 0x2e,                          // +0x0014 jz      short loc_103CCD1
+	0x66, 0x0f, 0x6e, 0x8f, 0x0c, 0x2f, 0x00, 0x00,  // +0x0000 movd    xmm1, dword ptr [rdi+2F0Ch]
+	0x84, 0xd2,                                      // +0x0008 test    dl, dl
+	0x66, 0x0f, 0x62, 0xc1,                          // +0x000a punpckldq xmm0, xmm1
+	0x66, 0x0f, 0xd6, 0x87, 0x0c, 0x2f, 0x00, 0x00,  // +0x000e movq    qword ptr [rdi+2F0Ch], xmm0
+	0x74, 0x2c,                                      // +0x0016 jz      short loc_1170a24
 #else
 	// GCC 14 ELF32: move previous mission and new mission together with SSE2.
 	0x66, 0x0f, 0x6e, 0x8b, 0x00, 0x00, 0x00, 0x00,
@@ -27,10 +27,9 @@ struct CExtract_CTFBot_m_nMission : public IExtract<uint32_t>
 #ifdef PLATFORM_64BITS
 		buf.CopyFrom(s_Buf_CTFBot_m_nMission);
 		
-		mask.SetRange(0x00 + 2, 4, 0x00);
-		mask.SetRange(0x08 + 2, 4, 0x00);
-		mask.SetRange(0x0e + 2, 4, 0x00);
-		mask[0x15] = 0x00;
+		mask.SetRange(0x00 + 4, 4, 0x00);
+		mask.SetRange(0x0e + 4, 4, 0x00);
+		mask[0x16 + 1] = 0x00;
 
 		
 		return true;
@@ -55,7 +54,7 @@ struct CExtract_CTFBot_m_nMission : public IExtract<uint32_t>
 	}
 	virtual uint32_t GetExtractOffset() const override {
 #ifdef PLATFORM_64BITS
-		return 0x0000 + 2;
+		return 0x0000 + 4;
 #else
 		return 0x04;
 #endif

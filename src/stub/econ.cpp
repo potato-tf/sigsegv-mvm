@@ -13,14 +13,14 @@ using const_char_ptr = const char *;
 #if defined _LINUX
 
 static constexpr uint8_t s_Buf_perteamvisuals_t_m_Sounds[] = {
-#ifdef PLATFORM_64BITS
-	0x48, 0x8b, 0x90, 0x18, 0x01, 0x00, 0x00,        // +0x0000 mov     rdx, [rax+m_Visuals]
-	0x48, 0x85, 0xd2,                                // +0x0007 test    rdx, rdx
-	0x74, 0x26,                                      // +0x000a jz      short loc_B999F8
-	0x41, 0x83, 0xfd, NUM_SHOOT_SOUND_TYPES-1,       // +0x000c cmp     r13d, NUM_SHOOT_SOUND_TYPES
-	0x77, 0x20,                                      // +0x0010 ja      short loc_B999F8
-	0x49, 0x63, 0xc5,                                // +0x0012 movsxd  rax, r13d
-	0x48, 0x8b, 0x84, 0xc2, 0xc0, 0x01, 0x00, 0x00,  // +0x0015 mov     rax, [rdx+rax*8+m_Sounds]
+#ifdef PLATFORM_64BITS // 4A 8B 94 E8 ? ? ? ? 48 85 D2 74 ? 41 83 FC
+	0x4a, 0x8b, 0x94, 0xe8, 0x18, 0x01, 0x00, 0x00,  // +0x0000 mov     rdx, [rax+r13*8+m_Visuals]
+	0x48, 0x85, 0xd2,                                // +0x0008 test    rdx, rdx
+	0x74, 0x26,                                      // +0x000b jz      short loc_B999F8
+	0x41, 0x83, 0xfc, NUM_SHOOT_SOUND_TYPES-1,       // +0x000d cmp     r12d, NUM_SHOOT_SOUND_TYPES
+	0x77, 0x29,                                      // +0x0011 ja      short loc_B999F8
+	0x49, 0x63, 0xc4,                                // +0x0013 movsxd  rax, r12d
+	0x48, 0x8b, 0x84, 0xc2, 0xc0, 0x01, 0x00, 0x00,  // +0x0016 mov     rax, [rdx+rax*8+m_Sounds]
 #else
 	// GCC 14 ELF32: check sound index; read the team visual sound array; test pointer.
 	0x83, 0x7d, 0x0c, 0x0f, 0x77, 0x00, 0x8b, 0x45,
@@ -45,10 +45,10 @@ struct CExtract_perteamvisuals_t_m_Sounds : public IExtract<int32_t>
 			return false;
 		}
 		
-		buf.SetDword(0x00 + 3, (uint32_t)off_CEconItemDefinition_m_Visuals);
-		mask[0x0a + 1] = 0x00;
-		mask[0x10 + 1] = 0x00;
-		mask.SetDword(0x15 + 4, ~0x000003ff);
+		buf.SetDword(0x00 + 4, (uint32_t)off_CEconItemDefinition_m_Visuals);
+		mask[0x0b + 1] = 0x00;
+		mask[0x11 + 1] = 0x00;
+		mask.SetDword(0x16 + 4, ~0x000003ff);
 
 		
 		return true;
@@ -70,7 +70,7 @@ struct CExtract_perteamvisuals_t_m_Sounds : public IExtract<int32_t>
 	virtual uint32_t GetExtractOffset() const override
 	{
 #ifdef PLATFORM_64BITS
-		return 0x0015 + 4;
+		return 0x0016 + 4;
 #else
 		return 0x0c;
 #endif
@@ -89,9 +89,9 @@ using perteamvisuals_t_ptr = perteamvisuals_t *;
 #if defined _LINUX
 
 static constexpr uint8_t s_Buf_CEconItemDefinition_m_Visuals[] = {
-#ifdef PLATFORM_64BITS
-	0x48, 0xc7, 0x84, 0xc1, 0x18, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,  // +0x0000 mov     qword ptr [rcx+rax*8+118h], 0
-	0x48, 0x8d, 0x0d, 0x7b, 0xeb, 0x0d, 0x01,                                // +0x000c lea     rcx, g_TeamVisualSections
+#ifdef PLATFORM_64BITS // 48 C7 84 C3 ? ? ? ? ? ? ? ? 48 8D 1D
+	0x48, 0xc7, 0x84, 0xc3, 0x18, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,  // +0x0000 mov     qword ptr [rbx+rax*8+118h], 0
+	0x48, 0x8d, 0x1d, 0x5d, 0xaa, 0xff, 0x00,                                // +0x000c lea     rbx, g_TeamVisualSections
 #else
 	// GCC 14 ELF32: clear indexed team visual; read team section through GOT; test name.
 	0xc7, 0x84, 0x83, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -150,16 +150,12 @@ using CExtract_CEconItemDefinition_m_Visuals = IExtractStub;
 #if defined _LINUX
 
 static constexpr uint8_t s_Buf_CEconItemDefinition_EquipRegionMasks[] = {
-#ifdef PLATFORM_64BITS
-	0xe8, 0x8a, 0xbe, 0xfe, 0xff,                    // +0x0000 call    _ZNK15CEconItemSchema27GetEquipRegionBitMaskByNameEPKc; CEconItemSchema::GetEquipRegionBitMaskByName(char const*)
-	0x49, 0x83, 0xc6, 0x01,                          // +0x0005 add     r14, 1
-	0x44, 0x39, 0xb5, 0xd0, 0xfe, 0xff, 0xff,        // +0x0009 cmp     dword ptr [rbp+var_130], r14d
-	0x66, 0x0f, 0x6e, 0xc8,                          // +0x0010 movd    xmm1, eax
-	0xf3, 0x0f, 0x7e, 0x83, 0x0c, 0x02, 0x00, 0x00,  // +0x0014 movq    xmm0, qword ptr [rbx+20Ch]
-	0x66, 0x0f, 0x6e, 0x95, 0xa0, 0xfe, 0xff, 0xff,  // +0x001c movd    xmm2, dword ptr [rbp+var_160]
-	0x66, 0x0f, 0x62, 0xca,                          // +0x0024 punpckldq xmm1, xmm2
-	0x66, 0x0f, 0xeb, 0xc1,                          // +0x0028 por     xmm0, xmm1
-	0x66, 0x0f, 0xd6, 0x83, 0x0c, 0x02, 0x00, 0x00,  // +0x002c movq    qword ptr [rbx+m_nEquipRegionBitMask], xmm0
+#ifdef PLATFORM_64BITS // xref to _ZNK15CEconItemSchema27GetEquipRegionBitMaskByNameEPKc
+	0xf3, 0x0f, 0x7e, 0x83, 0x0c, 0x02, 0x00, 0x00,  // +0x0000 movq    xmm0, qword ptr [rbx+20Ch]
+	0x66, 0x0f, 0x6e, 0x95, 0x90, 0xfe, 0xff, 0xff,  // +0x0008 movd    xmm2, dword ptr [rbp+var_160]
+	0x66, 0x0f, 0x62, 0xca,                          // +0x0010 punpckldq xmm1, xmm2
+	0x66, 0x0f, 0xeb, 0xc1,                          // +0x0014 por     xmm0, xmm1
+	0x66, 0x0f, 0xd6, 0x83, 0x0c, 0x02, 0x00, 0x00,  // +0x0018 movq    qword ptr [rbx+m_nEquipRegionBitMask], xmm0
 #else
 	// GCC 14 ELF32: call region lookup; OR both equip masks before the packed store.
 	0xe8, 0x00, 0x00, 0x00, 0x00, 0x0b, 0x86, 0x00,
@@ -178,11 +174,9 @@ struct CExtract_CEconItemDefinition_EquipRegionMasks : public IExtract<int32_t>
 #ifdef PLATFORM_64BITS
 		buf.CopyFrom(s_Buf_CEconItemDefinition_EquipRegionMasks);
 		
-		mask.SetDword(0x0000 + 1, 0x00000000);
-		mask.SetDword(0x0009 + 3, 0x00000000);
-		mask.SetDword(0x0014 + 4, 0x00000000);
-		mask.SetDword(0x001c + 4, 0x00000000);
-		mask.SetDword(0x002c + 4, 0x00000000);
+		mask.SetDword(0x0000 + 4, 0x00000000);
+		mask.SetDword(0x0008 + 4, 0x00000000);
+		mask.SetDword(0x0018 + 4, 0x00000000);
 
 		
 		return true;
@@ -216,7 +210,7 @@ struct CExtract_CEconItemDefinition_EquipRegionMasks : public IExtract<int32_t>
 struct CExtract_CEconItemDefinition_m_nEquipRegionBitMask : public CExtract_CEconItemDefinition_EquipRegionMasks
 {
 #ifdef PLATFORM_64BITS
-	virtual uint32_t GetExtractOffset() const override { return 0x0014 + 4; }
+	virtual uint32_t GetExtractOffset() const override { return 0x0000 + 4; }
 #else
 	virtual uint32_t GetExtractOffset() const override { return 0x0005 + 2; }
 #endif
@@ -225,7 +219,7 @@ struct CExtract_CEconItemDefinition_m_nEquipRegionBitMask : public CExtract_CEco
 struct CExtract_CEconItemDefinition_m_nEquipRegionMask : public CExtract_CEconItemDefinition_EquipRegionMasks
 {
 	#ifdef PLATFORM_64BITS
-	virtual uint32_t GetExtractOffset() const override { return 0x0017 + 2; }
+	virtual uint32_t GetExtractOffset() const override { return 0x0018 + 4; }
 #else
 	virtual uint32_t GetExtractOffset() const override { return 0x16; }
 #endif
