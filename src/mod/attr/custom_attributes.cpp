@@ -135,8 +135,8 @@ namespace Mod::Attr::Custom_Attributes
 	const char *GetStringAttribute(CAttributeList &attrlist, int index) {
 		auto attr = attrlist.GetAttributeByID(index);
 		const char *value = nullptr;
-		if (attr != nullptr && attr->GetValuePtr()->m_String != nullptr) {
-			CopyStringAttributeValueToCharPointerOutput(attr->GetValuePtr()->m_String, &value);
+		if (attr != nullptr && attr->GetValue().m_String != nullptr) {
+			CopyStringAttributeValueToCharPointerOutput(attr->GetValue().m_String, &value);
 		}
 		return value;
 	}
@@ -144,8 +144,8 @@ namespace Mod::Attr::Custom_Attributes
 	const char *GetStringAttribute(CAttributeList &attrlist, const char* name) {
 		auto attr = attrlist.GetAttributeByName(name);
 		const char *value = nullptr;
-		if (attr != nullptr && attr->GetValuePtr()->m_String != nullptr) {
-			CopyStringAttributeValueToCharPointerOutput(attr->GetValuePtr()->m_String, &value);
+		if (attr != nullptr && attr->GetValue().m_String != nullptr) {
+			CopyStringAttributeValueToCharPointerOutput(attr->GetValue().m_String, &value);
 		}
 		return value;
 	}
@@ -6103,6 +6103,36 @@ namespace Mod::Attr::Custom_Attributes
 	}
 #endif
 
+	// The game's version skips attribute types that don't support gameplay modification, which includes
+	// strings, so string attributes added at runtime ("fire input on hit" etc.) were never seen by
+	// ApplyAttributeString. On 64 bits it also passes only 4 bytes of the value. Same loop, strings included.
+	DETOUR_DECL_MEMBER(void, CAttributeList_IterateAttributes, IEconItemAttributeIterator *pIterator)
+	{
+		auto list = reinterpret_cast<CAttributeList *>(this);
+		auto &attrs = list->Attributes();
+		for (int i = 0; i < attrs.Count(); i++) {
+			auto &attr = attrs[i];
+			auto pAttrDef = GetItemSchema()->GetAttributeDefinition(attr.GetAttributeDefinitionIndex());
+			if (pAttrDef == nullptr) continue;
+			auto type = pAttrDef->GetType();
+			if (type == nullptr) continue;
+			bool isString = IsStringAttributeType(type);
+			if (!isString && !type->BSupportsGameplayModificationAndNetworking()) continue;
+
+			attribute_data_union_t value;
+			memset(&value, 0, sizeof(value));
+			value.m_UInt = attr.GetValuePtr()->m_UInt;
+#ifdef PLATFORM_64BITS
+			if (isString) {
+				value.m_String = GetStringAttributeFromHandle(value.m_UInt);
+			}
+#endif
+			if (isString && value.m_String == nullptr) continue;
+
+			if (!type->OnIterateAttributeValue(pIterator, pAttrDef, value)) return;
+		}
+	}
+
 	DETOUR_DECL_MEMBER(void, CAttributeList_SetRuntimeAttributeValue, const CEconItemAttributeDefinition *pAttrDef, float flValue)
 	{	
 		if (pAttrDef == nullptr) return;
@@ -6121,14 +6151,29 @@ namespace Mod::Attr::Custom_Attributes
 		attribute_data_union_t oldValue;
 
 		attribute_data_union_t newValue;
-#if 0
-		if (!pAttrDef->IsType<CSchemaAttributeType_String>()) {
+		memset(&newValue, 0, sizeof(newValue));
+		bool isString = IsStringAttributeType(pAttrDef->GetType());
+#ifdef PLATFORM_64BITS
+		// On 64 bits flValue can't hold a string pointer: use the full value if the caller gave it,
+		// otherwise find the string from the low 32 bits of its pointer
+		if (isString) {
+			if (runtime_attribute_full_value != nullptr) {
+				newValue.m_String = runtime_attribute_full_value->m_String;
+			}
+			else {
+				uint32 bits;
+				memcpy(&bits, &flValue, sizeof(bits));
+				newValue.m_String = FindStringAttributeByTruncatedPointer(bits);
+				if (newValue.m_String == nullptr && bits != 0) {
+					Warning("SetRuntimeAttributeValue: unknown string value for attribute \"%s\", ignored\n", pAttrDef->GetName());
+					return;
+				}
+			}
+		}
+		else {
 			newValue.m_Float = flValue;
 		}
-		else{
-			Msg("try to add ptr %zu %zu\n", flValue, last_parsed_string_attribute_value);
-			newValue.m_String = last_parsed_string_attribute_value;
-		}
+		runtime_attribute_full_value = nullptr;
 #else
 		newValue.m_Float = flValue;
 #endif
@@ -6142,8 +6187,9 @@ namespace Mod::Attr::Custom_Attributes
 				// Found existing attribute -- change value.
 				oldValue = pAttribute.GetValue();
 				found = true;
-				if (memcmp(&oldValue.m_Float, &flValue, sizeof(float)) != 0) {
-					*pAttribute.GetValuePtr() = newValue;
+				bool changed = isString ? oldValue.m_String != newValue.m_String : memcmp(&oldValue.m_Float, &newValue.m_Float, sizeof(float)) != 0;
+				if (changed) {
+					pAttribute.SetValue(newValue);
 					list->NotifyManagerOfAttributeValueChanges();
 					changeType = AttributeChangeType::UPDATE;
 				}
@@ -6157,7 +6203,7 @@ namespace Mod::Attr::Custom_Attributes
 		if (!found) {
 			changeType = AttributeChangeType::ADD;
 			auto attribute = CEconItemAttribute::Create(pAttrDef->GetIndex());
-			*attribute->GetValuePtr() = newValue;
+			attribute->SetValue(newValue);
 			attrs.AddToTail(*attribute);
 			CEconItemAttribute::Destroy(attribute);
 			list->NotifyManagerOfAttributeValueChanges();
@@ -8703,7 +8749,7 @@ namespace Mod::Attr::Custom_Attributes
 				continue;
 
 			std::string format_str;
-			if (!FormatAttributeString(format_str, attr.GetStaticData(), *attr.GetValuePtr(), player))
+			if (!FormatAttributeString(format_str, attr.GetStaticData(), attr.GetValue(), player))
 				continue;
 
 			// break lines
@@ -8930,21 +8976,9 @@ namespace Mod::Attr::Custom_Attributes
 		return VHOOK_CALL(collisionGroup, contentsMask);
 	}
 
-#ifdef PLATFORM_64BITS
-    DETOUR_DECL_MEMBER(bool, CEconItemAttributeIterator_ApplyAttributeString_OnIterateAttributeValue, const CEconItemAttributeDefinition *pAttrDef, const CAttribute_String& value)
-	{
-		const char *pstr = "";
-		auto pvalue = (CAttribute_String *)(((uintptr_t)&value) & 0xFFFFFFFF);
-        return DETOUR_MEMBER_CALL(pAttrDef, *pvalue);
-    }
-    DETOUR_DECL_MEMBER(void, CAttributeList_SetRuntimeAttributeRefundableCurrency, CEconItemAttributeDefinition *pAttrDef, int value)
-	{
-		// Do not write to m_nRefundableCurrency in case it is read as upper 32 bits for string attribute value
-		if (pAttrDef->IsType<CSchemaAttributeType_String>()) return;
-        return DETOUR_MEMBER_CALL(pAttrDef, value);
-    }
-	
-#endif
+	// 64 bit string attributes: runtime values are stored as handles (see CEconItemAttribute::SetValue) and
+	// CAttributeList_IterateAttributes passes the real CAttribute_String, so the old workarounds (truncating the
+	// value address, keeping the upper half of the pointer in m_nRefundableCurrency) are gone
 
 	RefCount rc_HandleRageGain;
 	DETOUR_DECL_STATIC(void, HandleRageGain, CTFPlayer *pPlayer, unsigned int iRequiredBuffFlags, float flDamage, float fInverseRageGainScale)
@@ -10067,6 +10101,7 @@ namespace Mod::Attr::Custom_Attributes
 // 			MOD_ADD_DETOUR_MEMBER(CSchemaAttributeType_String_BConvertStringToEconAttributeValue, "CSchemaAttributeType_String::BConvertStringToEconAttributeValue");
 // #endif
 			MOD_ADD_DETOUR_MEMBER(CAttributeList_SetRuntimeAttributeValue, "CAttributeList::SetRuntimeAttributeValue");
+			MOD_ADD_DETOUR_MEMBER(CAttributeList_IterateAttributes, "CAttributeList::IterateAttributes");
 			MOD_ADD_DETOUR_MEMBER(CAttributeList_RemoveAttribute, "CAttributeList::RemoveAttribute");
 			MOD_ADD_DETOUR_MEMBER(CAttributeList_RemoveAttributeByIndex, "CAttributeList::RemoveAttributeByIndex");
 			MOD_ADD_DETOUR_MEMBER(CAttributeList_AddAttribute, "CAttributeList::AddAttribute");
@@ -10272,12 +10307,6 @@ namespace Mod::Attr::Custom_Attributes
 		//	Fix set dmgtype ignite
 			//MOD_ADD_DETOUR_MEMBER(CTFWeaponBase_GetInitialAfterburnDuration, "CTFWeaponBase::GetInitialAfterburnDuration");
 			MOD_ADD_DETOUR_MEMBER(CTFWeaponBase_GetAfterburnRateOnHit, "CTFWeaponBase::GetAfterburnRateOnHit");
-
-		//	Fix reading string attribute on 64 bit
-#ifdef PLATFORM_64BITS
-			MOD_ADD_DETOUR_MEMBER(CEconItemAttributeIterator_ApplyAttributeString_OnIterateAttributeValue, "CEconItemAttributeIterator_ApplyAttributeString::OnIterateAttributeValue");
-			MOD_ADD_DETOUR_MEMBER(CAttributeList_SetRuntimeAttributeRefundableCurrency, "CAttributeList::SetRuntimeAttributeRefundableCurrency");
-#endif
 
 		//  Fast attribute cache
 			MOD_ADD_DETOUR_MEMBER(CAttributeManager_ClearCache,            "CAttributeManager::ClearCache [clone]");

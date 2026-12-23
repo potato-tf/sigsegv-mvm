@@ -232,6 +232,23 @@ static_assert(sizeof(attr_type_t) == 0x8);
 
 bool LoadAttributeDataUnionFromString(const CEconItemAttributeDefinition *attr_def, attribute_data_union_t &value, const std::string &value_str);
 
+// True for the string attribute type (cached, cheap enough for attribute iteration)
+bool IsStringAttributeType(const ISchemaAttributeType *type);
+bool IsStringAttributeDefIndex(int def_index);
+
+#ifdef PLATFORM_64BITS
+// On 64 bits, CEconItemAttribute keeps its value in 4 bytes, too small for a CAttribute_String pointer.
+// String values in runtime attribute lists are stored there as a 32-bit handle instead; use
+// CEconItemAttribute::GetValue/SetValue rather than reading or writing the whole union through GetValuePtr.
+uint32 GetStringAttributeHandle(CAttribute_String *value);
+CAttribute_String *GetStringAttributeFromHandle(uint32 handle);
+// For callers that passed a string pointer through a float (SetRuntimeAttributeValue): find a known
+// string value from the low 32 bits of its pointer
+CAttribute_String *FindStringAttributeByTruncatedPointer(uint32 bits);
+// Set by callers that have the full value, for the SetRuntimeAttributeValue detour
+extern const attribute_data_union_t *runtime_attribute_full_value;
+#endif
+
 class CEconItemAttribute;
 
 #ifdef PLATFORM_64BITS
@@ -525,8 +542,15 @@ public:
 		m_iRawValue32 = flValue;
 	}
 	
+	// Only the first 4 bytes are valid (m_Float, m_UInt). On 64 bits use GetValue/SetValue for the whole union
 	attribute_data_union_t *GetValuePtr() { return (attribute_data_union_t *) &this->m_iRawValue32; }
-	attribute_data_union_t GetValue() { return *(attribute_data_union_t *) &this->m_iRawValue32; }
+#ifdef PLATFORM_64BITS
+	attribute_data_union_t GetValue() const;
+	void SetValue(const attribute_data_union_t &value);
+#else
+	attribute_data_union_t GetValue() const { return *(const attribute_data_union_t *) &this->m_iRawValue32; }
+	void SetValue(const attribute_data_union_t &value) { *(attribute_data_union_t *) &this->m_iRawValue32 = value; }
+#endif
 	
 	CEconItemAttributeDefinition *GetStaticData() const { return ft_GetStaticData(this); }
 

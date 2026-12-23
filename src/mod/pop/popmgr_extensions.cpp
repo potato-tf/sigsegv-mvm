@@ -4318,7 +4318,7 @@ namespace Mod::Pop::PopMgr_Extensions
 			auto &attr = attrs[i];
 
 			std::string format_str;
-			if (!FormatAttributeString(format_str, attr.GetStaticData(), *attr.GetValuePtr(), player))
+			if (!FormatAttributeString(format_str, attr.GetStaticData(), attr.GetValue(), player))
 				continue;
 			ItemDrawInfo info1(format_str.c_str(), ITEMDRAW_DISABLED);
             menu->AppendItem(" ", info1);

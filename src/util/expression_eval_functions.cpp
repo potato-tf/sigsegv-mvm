@@ -551,7 +551,7 @@ void FunctionGetItemAttribute(const char *function, Evaluation::Params &params, 
         }
         else {
             char buf[256];
-            attr->GetStaticData()->ConvertValueToString(*attr->GetValuePtr(), buf, sizeof(buf));
+            attr->GetStaticData()->ConvertValueToString(attr->GetValue(), buf, sizeof(buf));
             result.SetString(AllocPooledString(buf));
         }
     }
