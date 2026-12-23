@@ -211,7 +211,10 @@ void WriteProp(void *entity, PropCacheEntry &entry, variant_t &variant, int arra
             V_strncpy(target, variant.String(), entry.arraySize);
         }
         else {
-            variant.Convert(fieldType);
+            if (!variant.Convert(fieldType) && fieldType == FIELD_STRING) {
+                // No conversion to text: store the value's text instead of its raw bytes (a number or vector is not a string_t)
+                variant.SetString(AllocPooledString(variant.String()));
+            }
             variant.SetOther(target);
         }
     }
