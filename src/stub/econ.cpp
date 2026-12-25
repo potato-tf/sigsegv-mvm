@@ -440,6 +440,80 @@ CTFInventoryManager *TFInventoryManager() { return ft_TFInventoryManager(); }
 
 CAttribute_String *last_parsed_string_attribute_value = nullptr;
 
+bool IsStringAttributeType(const ISchemaAttributeType *type)
+{
+	// One instance per schema attribute type, so this stays tiny; dynamic_cast only on first sight
+	static std::vector<std::pair<const ISchemaAttributeType *, bool>> known_types;
+	if (type == nullptr) return false;
+	for (auto &entry : known_types) {
+		if (entry.first == type) return entry.second;
+	}
+	bool isString = dynamic_cast<const CSchemaAttributeType_String *>(type) != nullptr;
+	known_types.push_back({type, isString});
+	return isString;
+}
+
+bool IsStringAttributeDefIndex(int def_index)
+{
+	auto def = GetItemSchema()->GetAttributeDefinition(def_index);
+	return def != nullptr && IsStringAttributeType(def->GetType());
+}
+
+#ifdef PLATFORM_64BITS
+const attribute_data_union_t *runtime_attribute_full_value = nullptr;
+
+// Handle 0 means no value. String values come from the LoadAttributeDataUnionFromString pool and live forever
+static std::vector<CAttribute_String *> string_attribute_values {nullptr};
+static std::unordered_map<CAttribute_String *, uint32> string_attribute_handles;
+
+uint32 GetStringAttributeHandle(CAttribute_String *value)
+{
+	if (value == nullptr) return 0;
+	auto it = string_attribute_handles.find(value);
+	if (it != string_attribute_handles.end()) return it->second;
+	uint32 handle = string_attribute_values.size();
+	string_attribute_values.push_back(value);
+	string_attribute_handles[value] = handle;
+	return handle;
+}
+
+CAttribute_String *GetStringAttributeFromHandle(uint32 handle)
+{
+	return handle < string_attribute_values.size() ? string_attribute_values[handle] : nullptr;
+}
+
+CAttribute_String *FindStringAttributeByTruncatedPointer(uint32 bits)
+{
+	for (size_t i = 1; i < string_attribute_values.size(); i++) {
+		if ((uint32)(uintptr_t)string_attribute_values[i] == bits) return string_attribute_values[i];
+	}
+	return nullptr;
+}
+
+attribute_data_union_t CEconItemAttribute::GetValue() const
+{
+	attribute_data_union_t value;
+	memset(&value, 0, sizeof(value));
+	memcpy(&value, &this->m_iRawValue32, sizeof(this->m_iRawValue32));
+	if (IsStringAttributeDefIndex(this->m_iAttributeDefinitionIndex)) {
+		value.m_String = GetStringAttributeFromHandle(value.m_UInt);
+	}
+	return value;
+}
+
+void CEconItemAttribute::SetValue(const attribute_data_union_t &value)
+{
+	if (IsStringAttributeDefIndex(this->m_iAttributeDefinitionIndex)) {
+		uint32 handle = GetStringAttributeHandle(value.m_String);
+		memcpy(&this->m_iRawValue32, &handle, sizeof(this->m_iRawValue32));
+	}
+	else {
+		// only 4 bytes: m_nRefundableCurrency follows
+		memcpy(&this->m_iRawValue32, &value, sizeof(this->m_iRawValue32));
+	}
+}
+#endif
+
 bool LoadAttributeDataUnionFromString(const CEconItemAttributeDefinition *attr_def, attribute_data_union_t &value, const std::string &value_str)
 {
 	//Pool of previously added string values
@@ -464,6 +538,9 @@ bool LoadAttributeDataUnionFromString(const CEconItemAttributeDefinition *attr_d
 	}
 	if (isString) {
 		attribute_string_values[value_str] = value;
+#ifdef PLATFORM_64BITS
+		GetStringAttributeHandle(value.m_String);
+#endif
 	}
 
 	return true;
@@ -474,7 +551,14 @@ void CAttributeList::AddStringAttribute(CEconItemAttributeDefinition *attr_def, 
 	//this->RemoveAttribute(attr_def);
 	attribute_data_union_t value;
 	if (LoadAttributeDataUnionFromString(attr_def, value, value_str)) {
+#ifdef PLATFORM_64BITS
+		// value.m_Float is only the low half of a string pointer: give the detour the full value
+		runtime_attribute_full_value = &value;
 		this->SetRuntimeAttributeValue(attr_def, value.m_Float);
+		runtime_attribute_full_value = nullptr;
+#else
+		this->SetRuntimeAttributeValue(attr_def, value.m_Float);
+#endif
 	}
 	//CEconItemAttribute *attr = CEconItemAttribute::Create(attr_def->GetIndex());
 	//*attr->GetValuePtr() = value;

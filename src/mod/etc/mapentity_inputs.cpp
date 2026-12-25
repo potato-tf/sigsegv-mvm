@@ -1180,7 +1180,7 @@ namespace Mod::Etc::Mapentity_Additions
                 bool found = false;
                 if (attr != nullptr) {
                     char buf[256];
-                    attr->GetStaticData()->ConvertValueToString(*attr->GetValuePtr(), buf, sizeof(buf));
+                    attr->GetStaticData()->ConvertValueToString(attr->GetValue(), buf, sizeof(buf));
                     variable.SetString(AllocPooledString(buf));
                     found = true;
                 }
@@ -1234,7 +1234,7 @@ namespace Mod::Etc::Mapentity_Additions
                             CEconItemAttribute * attr = item->GetItem()->GetAttributeList().GetAttributeByName(attrName);
                             if (attr != nullptr) {
                                 char buf[256];
-                                attr->GetStaticData()->ConvertValueToString(*attr->GetValuePtr(), buf, sizeof(buf));
+                                attr->GetStaticData()->ConvertValueToString(attr->GetValue(), buf, sizeof(buf));
                                 variable.SetString(AllocPooledString(buf));
                                 found = true;
                             }

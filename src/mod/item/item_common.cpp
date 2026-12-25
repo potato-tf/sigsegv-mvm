@@ -115,8 +115,8 @@ const char *GetItemName(const CEconItemView *view, bool &is_custom) {
         
     auto attr = view->GetAttributeList().GetAttributeByID(custom_weapon_def);
     const char *value = nullptr;
-    if (attr != nullptr && attr->GetValuePtr()->m_String != nullptr) {
-        CopyStringAttributeValueToCharPointerOutput(attr->GetValuePtr()->m_String, &value);
+    if (attr != nullptr && attr->GetValue().m_String != nullptr) {
+        CopyStringAttributeValueToCharPointerOutput(attr->GetValue().m_String, &value);
         is_custom = true;
     }
     else {
@@ -136,12 +136,12 @@ const char *GetItemNameForDisplay(const CEconItemView *view, CTFPlayer *player) 
         
     auto attr = view->GetAttributeList().GetAttributeByID(custom_weapon_def);
     const char *value = nullptr;
-    if (attr != nullptr && attr->GetValuePtr()->m_String != nullptr) {
-        CopyStringAttributeValueToCharPointerOutput(attr->GetValuePtr()->m_String, &value);
+    if (attr != nullptr && attr->GetValue().m_String != nullptr) {
+        CopyStringAttributeValueToCharPointerOutput(attr->GetValue().m_String, &value);
     }
     // Also check custom item name from name tag
     else if((attr = view->GetAttributeList().GetAttributeByID(500 /*custom name attr*/)) != nullptr) {
-        CopyStringAttributeValueToCharPointerOutput(attr->GetValuePtr()->m_String, &value);
+        CopyStringAttributeValueToCharPointerOutput(attr->GetValue().m_String, &value);
         std::string buf = "''"s + value + "''"s; 
         return STRING(AllocPooledString(buf.c_str()));
     }

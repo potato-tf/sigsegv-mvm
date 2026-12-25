@@ -1369,7 +1369,7 @@ namespace Util::Lua
             }
             else {
                 char buf[256];
-                attr.GetStaticData()->ConvertValueToString(*attr.GetValuePtr(), buf, sizeof(buf));
+                attr.GetStaticData()->ConvertValueToString(attr.GetValue(), buf, sizeof(buf));
                 lua_pushstring(l,buf);
             }
             lua_setfield(l, -2, attr.GetStaticData()->GetName());
@@ -1513,7 +1513,7 @@ namespace Util::Lua
             }
             else {
                 char buf[256];
-                attr->GetStaticData()->ConvertValueToString(*attr->GetValuePtr(), buf, sizeof(buf));
+                attr->GetStaticData()->ConvertValueToString(attr->GetValue(), buf, sizeof(buf));
                 lua_pushstring(l,buf);
             }
         }

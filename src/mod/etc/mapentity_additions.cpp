@@ -193,11 +193,36 @@ namespace Mod::Etc::Mapentity_Additions
         return SetEntityVariable(entity, type, nameNoArray, variable, arrayPos, vecAxis);
     }
 
+    static bool IsTextField(const PropCacheEntry &entry) {
+        return entry.fieldType == FIELD_STRING || (entry.fieldType == FIELD_CHARACTER && entry.arraySize > 1);
+    }
+
+    // Whether the field that SetEntityVariable(ANY) would write after the custom variable step holds text
+    static bool IsTextEntityField(CBaseEntity *entity, const std::string &name) {
+        auto &datamapEntry = GetDataMapOffset(entity->GetDataDescMap(), name);
+        if (datamapEntry.offset > 0) return IsTextField(datamapEntry);
+
+        auto &sendpropEntry = GetSendPropOffset(entity->GetServerClass(), name);
+        if (sendpropEntry.offset > 0) return IsTextField(sendpropEntry);
+
+        return false;
+    }
+
     bool SetEntityVariable(CBaseEntity *entity, GetInputType type, const std::string &name, variant_t &variable, int arrayPos, int vecAxis) {
         bool found = false;
 
         if (type == ANY) {
-            found = SetEntityVariable(entity, VARIABLE_NO_CREATE, name, variable, arrayPos, vecAxis) || 
+            variant_t original = variable;
+            found = SetEntityVariable(entity, VARIABLE_NO_CREATE, name, variable, arrayPos, vecAxis);
+
+            // SetCustomVariable turns text that looks like a number into that number, in place ("" becomes 0).
+            // A text field must get the text back: written as a number, it gets "0" instead of "",
+            // or on 64 bit only 4 of the 8 bytes of its string_t (crash when it is next read or networked)
+            if (!found && original.FieldType() == FIELD_STRING && variable.FieldType() != FIELD_STRING && IsTextEntityField(entity, name)) {
+                variable = original;
+            }
+
+            found = found ||
                     SetEntityVariable(entity, DATAMAP_REFRESH, name, variable, arrayPos, vecAxis) ||
                     SetEntityVariable(entity, SENDPROP, name, variable, arrayPos, vecAxis) ||
                     SetEntityVariable(entity, KEYVALUE, name, variable, arrayPos, vecAxis) ||

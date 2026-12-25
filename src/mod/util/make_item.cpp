@@ -287,7 +287,7 @@ namespace Mod::Util::Make_Item
 			for (CEconItemAttribute& attr : item_view->GetAttributeList().Attributes()) {
 				CEconItemAttributeDefinition *attr_def = attr.GetStaticData();
 				
-				attr_def->ConvertValueToString(*(attr.GetValuePtr()), buf, sizeof(buf));
+				attr_def->ConvertValueToString(attr.GetValue(), buf, sizeof(buf));
 				//CopyStringAttributeValueToCharPointerOutput(attr.GetValuePtr()->m_String, &buf);
 				int pad = ((int)attr_name_len_max - (int)strlen(attr_def->GetName()));
 				
