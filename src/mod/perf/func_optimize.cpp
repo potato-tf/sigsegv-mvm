@@ -583,35 +583,6 @@ namespace Mod::Perf::Func_Optimize
         }
         return DETOUR_MEMBER_CALL(criteria,vec,ang, name);
     }
-	std::unordered_map<std::string, CEconItemAttributeDefinition *> attributeCache;
-
-    DETOUR_DECL_MEMBER(CEconItemAttributeDefinition *, CEconItemSchema_GetAttributeDefinitionByName, const char *name)
-	{
-        if (name == nullptr) return nullptr;
-
-        std::string str {name};
-        StrLowerASCII(str.data());
-        auto find = attributeCache.find(str);
-        if (find != attributeCache.end()) {
-            return find->second;
-        }
-		auto attr = DETOUR_MEMBER_CALL(name);
-        attributeCache[str] = attr;
-        return attr;
-    }
-
-    DETOUR_DECL_MEMBER(void, CEconItemSchema_Reset)
-	{
-        attributeCache.clear();
-        DETOUR_MEMBER_CALL();
-    }
-
-    DETOUR_DECL_MEMBER(bool, CEconItemSchema_BInitAttributes, KeyValues *kv, CUtlVector<CUtlString> *errors)
-	{
-        auto ret = DETOUR_MEMBER_CALL(kv, errors);
-        attributeCache.clear();
-        return ret;
-    }
 
     bool IsOnNav(CBaseEntity *entity, float maxZDistance, float maxXYDistance)
 	{
@@ -800,11 +771,6 @@ namespace Mod::Perf::Func_Optimize
             // Fix lag when spawning items on bots
             MOD_ADD_DETOUR_MEMBER(CTFBot_AddItem, "CTFBot::AddItem");
             MOD_ADD_DETOUR_MEMBER_PRIORITY(CItemGeneration_GenerateRandomItem, "CItemGeneration::GenerateRandomItem", LOWEST);
-
-            // Cache for getting attribute definition by name
-            MOD_ADD_DETOUR_MEMBER(CEconItemSchema_GetAttributeDefinitionByName, "CEconItemSchema::GetAttributeDefinitionByName [non-const]");
-            MOD_ADD_DETOUR_MEMBER(CEconItemSchema_Reset, "CEconItemSchema::Reset");
-            MOD_ADD_DETOUR_MEMBER(CEconItemSchema_BInitAttributes, "CEconItemSchema::BInitAttributes");
 #endif
             // Reduce the amount of onweaponfired being fired
             MOD_ADD_DETOUR_MEMBER(NextBotManager_OnWeaponFired, "NextBotManager::OnWeaponFired");
