@@ -754,26 +754,24 @@ namespace Mod::Pop::Tank_Extensions
 	{
 		auto loco = reinterpret_cast<NextBotGroundLocomotion *>(this);
 		auto tank = static_cast<CTFTankBoss *>(loco->GetBot()->GetEntity());
-		
-		SpawnerData *data = FindSpawnerDataForTank(tank);
 
-		float prev_pitch = tank->GetLocalAngles().x;
+		SpawnerData *data = FindSpawnerDataForTank(tank);
 
 		if (data != nullptr && data->max_turn_rate_set) {
 			tf_base_boss_max_turn_rate.Set(data->max_turn_rate);
 		}
-	
+
 		DETOUR_MEMBER_CALL(vec);
 
 		tf_base_boss_max_turn_rate.Reset();
 	}
-	
+
 	DETOUR_DECL_MEMBER(string_t, CTankSpawner_GetClassIcon, int index)
 	{
 		auto tank = reinterpret_cast<CTankSpawner *>(this);
 		
 		SpawnerData *data = &spawners[tank];
-		DevMsg("Tank data found icon %d", data != nullptr);
+		DevMsg("Tank data found icon %d\n", data != nullptr);
 		if (data != nullptr) {
 
 			return data->icon;
@@ -810,7 +808,7 @@ namespace Mod::Pop::Tank_Extensions
 		auto tank = reinterpret_cast<CTankSpawner *>(this);
 		
 		SpawnerData *data = &spawners[tank];
-		DevMsg("Tank data found mini boss%d", data != nullptr);
+		DevMsg("Tank data found mini boss%d\n", data != nullptr);
 		if (data != nullptr) {
 			return data->is_miniboss;
 		}
@@ -824,7 +822,7 @@ namespace Mod::Pop::Tank_Extensions
 			auto tank = reinterpret_cast<CTankSpawner *>(this);
 			if (tank) {
 				SpawnerData *data = &spawners[tank];
-				DevMsg("Tank data found crit %d", data != nullptr);
+				DevMsg("Tank data found crit %d\n", data != nullptr);
 				if (data != nullptr) {
 					return data->is_crit;
 				}
