@@ -697,34 +697,38 @@ namespace Mod::Pop::Tank_Extensions
 
 	DETOUR_DECL_MEMBER(void, NextBotGroundLocomotion_Update)
 	{
-		float prev_pitch = NAN;
 		float prev_posz = NAN;
-		if (rc_CTFTankBoss_TankBossThink && thinking_tank_data != nullptr) {
+		if (rc_CTFTankBoss_TankBossThink && thinking_tank_data != nullptr)
+		{
 			prev_posz = thinking_tank->GetAbsOrigin().z;
-			if (thinking_tank_data->offsetz != 0.0f) {
+			if (thinking_tank_data->offsetz != 0.0f)
+			{
 				Vector offset = thinking_tank->GetAbsOrigin() - Vector(0, 0, thinking_tank_data->offsetz);
 				thinking_tank->SetAbsOrigin(offset);
 			}
-			
+
 			if (thinking_tank_data->gravity == 0.0f && thinking_tank_data->gravity_set)
 			{
 				auto loco = reinterpret_cast<NextBotGroundLocomotion *>(this);
 				Vector move = loco->GetApproachPos();
 
-				move.NormalizeInPlace();
-				
-				Vector right, up;
-				VectorVectors(move, right, up);
-				loco->SetGroundNormal(up);
-				
-				prev_pitch = thinking_tank->GetLocalAngles().x;
+				auto length = move.NormalizeInPlace();
 
-				prev_posz += move.z * loco->GetRunSpeed() * loco->GetUpdateInterval();
+				if (!IS_NAN(length))
+				{
+					Vector right, up;
+					VectorVectors(move, right, up);
+					loco->SetGroundNormal(up);
+
+					prev_posz += move.z * loco->GetRunSpeed() * loco->GetUpdateInterval();
+				}
 			}
 		}
+
 		DETOUR_MEMBER_CALL();
-		if (rc_CTFTankBoss_TankBossThink && thinking_tank_data != nullptr) {
-			
+
+		if (rc_CTFTankBoss_TankBossThink && thinking_tank_data != nullptr)
+		{
 			if (thinking_tank_data->gravity == 0.0f && thinking_tank_data->gravity_set)
 			{
 				Vector tank_pos = thinking_tank->GetAbsOrigin();
@@ -750,26 +754,24 @@ namespace Mod::Pop::Tank_Extensions
 	{
 		auto loco = reinterpret_cast<NextBotGroundLocomotion *>(this);
 		auto tank = static_cast<CTFTankBoss *>(loco->GetBot()->GetEntity());
-		
-		SpawnerData *data = FindSpawnerDataForTank(tank);
 
-		float prev_pitch = tank->GetLocalAngles().x;
+		SpawnerData *data = FindSpawnerDataForTank(tank);
 
 		if (data != nullptr && data->max_turn_rate_set) {
 			tf_base_boss_max_turn_rate.Set(data->max_turn_rate);
 		}
-	
+
 		DETOUR_MEMBER_CALL(vec);
 
 		tf_base_boss_max_turn_rate.Reset();
 	}
-	
+
 	DETOUR_DECL_MEMBER(string_t, CTankSpawner_GetClassIcon, int index)
 	{
 		auto tank = reinterpret_cast<CTankSpawner *>(this);
 		
 		SpawnerData *data = &spawners[tank];
-		DevMsg("Tank data found icon %d", data != nullptr);
+		DevMsg("Tank data found icon %d\n", data != nullptr);
 		if (data != nullptr) {
 
 			return data->icon;
@@ -806,7 +808,7 @@ namespace Mod::Pop::Tank_Extensions
 		auto tank = reinterpret_cast<CTankSpawner *>(this);
 		
 		SpawnerData *data = &spawners[tank];
-		DevMsg("Tank data found mini boss%d", data != nullptr);
+		DevMsg("Tank data found mini boss%d\n", data != nullptr);
 		if (data != nullptr) {
 			return data->is_miniboss;
 		}
@@ -820,7 +822,7 @@ namespace Mod::Pop::Tank_Extensions
 			auto tank = reinterpret_cast<CTankSpawner *>(this);
 			if (tank) {
 				SpawnerData *data = &spawners[tank];
-				DevMsg("Tank data found crit %d", data != nullptr);
+				DevMsg("Tank data found crit %d\n", data != nullptr);
 				if (data != nullptr) {
 					return data->is_crit;
 				}
