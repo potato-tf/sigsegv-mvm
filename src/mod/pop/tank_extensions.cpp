@@ -697,34 +697,38 @@ namespace Mod::Pop::Tank_Extensions
 
 	DETOUR_DECL_MEMBER(void, NextBotGroundLocomotion_Update)
 	{
-		float prev_pitch = NAN;
 		float prev_posz = NAN;
-		if (rc_CTFTankBoss_TankBossThink && thinking_tank_data != nullptr) {
+		if (rc_CTFTankBoss_TankBossThink && thinking_tank_data != nullptr)
+		{
 			prev_posz = thinking_tank->GetAbsOrigin().z;
-			if (thinking_tank_data->offsetz != 0.0f) {
+			if (thinking_tank_data->offsetz != 0.0f)
+			{
 				Vector offset = thinking_tank->GetAbsOrigin() - Vector(0, 0, thinking_tank_data->offsetz);
 				thinking_tank->SetAbsOrigin(offset);
 			}
-			
+
 			if (thinking_tank_data->gravity == 0.0f && thinking_tank_data->gravity_set)
 			{
 				auto loco = reinterpret_cast<NextBotGroundLocomotion *>(this);
 				Vector move = loco->GetApproachPos();
 
-				move.NormalizeInPlace();
-				
-				Vector right, up;
-				VectorVectors(move, right, up);
-				loco->SetGroundNormal(up);
-				
-				prev_pitch = thinking_tank->GetLocalAngles().x;
+				auto length = move.NormalizeInPlace();
 
-				prev_posz += move.z * loco->GetRunSpeed() * loco->GetUpdateInterval();
+				if (!IS_NAN(length))
+				{
+					Vector right, up;
+					VectorVectors(move, right, up);
+					loco->SetGroundNormal(up);
+
+					prev_posz += move.z * loco->GetRunSpeed() * loco->GetUpdateInterval();
+				}
 			}
 		}
+
 		DETOUR_MEMBER_CALL();
-		if (rc_CTFTankBoss_TankBossThink && thinking_tank_data != nullptr) {
-			
+
+		if (rc_CTFTankBoss_TankBossThink && thinking_tank_data != nullptr)
+		{
 			if (thinking_tank_data->gravity == 0.0f && thinking_tank_data->gravity_set)
 			{
 				Vector tank_pos = thinking_tank->GetAbsOrigin();
