@@ -60,13 +60,13 @@ namespace Link
 		// });
 		
 		MAT_SINGLE_THREAD_BLOCK {
-			Msg("%-12s  %11s  %-*s\n", "KIND", "ADDRESS", len_obj, "NAME");
+			Msg("%-12s  %11s  %-*s\n", "KIND", "ADDRESS", static_cast<int>(len_obj), "NAME");
 			for (auto prop : links_sorted) {
 				const char *n_name = prop->GetNameDebug();
 				uintptr_t  n_addr = prop->GetAddressDebug();
 				const char *kind  = prop->GetTypeDebug();
 
-				Msg("%-12s  0x%09x  %-*s\n", kind, n_addr, len_obj, n_name);
+				Msg("%-12s  0x%" PRIdPTR "  %-*s\n", kind, n_addr, static_cast<int>(len_obj), n_name);
 			}
 		}
 	}

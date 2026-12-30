@@ -40,12 +40,12 @@ namespace Mod::Util::Overlay_Serverside
 		Vector vecStart = center + xAxis * radius;
 		Vector vecPosition = vecStart;
 
-		for (int i = 1; i <= nSegments; i++)
+		for (unsigned int i = 1; i <= nSegments; i++)
 		{
 			vecLastPosition = vecPosition;
 
 			float flSin, flCos;
-			SinCos( flRadStep*i, &flSin, &flCos );
+			SinCos(flRadStep * i, &flSin, &flCos);
 			vecPosition = center + (xAxis * flCos * radius) + (yAxis * flSin * radius);
 
 			DrawLine(vecLastPosition, vecPosition, life, r, g, b, 255, width, ignoreZ);
@@ -217,7 +217,7 @@ namespace Mod::Util::Overlay_Serverside
 
 	struct WorldTextEntry {
 		Vector pos;
-		int linenum = 0;
+		unsigned int linenum = 0;
 		std::string text;
 		int timeout = 0;
 		CHandle<CPointWorldText> entity;
@@ -274,7 +274,7 @@ namespace Mod::Util::Overlay_Serverside
 		THINK_FUNC_SET(entity, TextRemove, TICKS_TO_TIME(entryToUse->timeout) + 0.25f);
 	}
 
-	void Text(const char *text, int line, const Vector &origin, float flDuration, CBaseEntity *attachEntity, int r, int g, int b, int a) {
+	void Text(const char *text, unsigned int line, const Vector &origin, float flDuration, CBaseEntity *attachEntity, int r, int g, int b, int a) {
 		if (filter.GetRecipientCount() == 0) return;
 		Vector pos = origin;
 		if (origin == vec3_origin) {
@@ -334,7 +334,7 @@ namespace Mod::Util::Overlay_Serverside
 	struct ScreenTextEntry {
 		float xpos;
 		float ypos;
-		int linenum = 0;
+		unsigned int linenum = 0;
 		std::string text;
 		int timeout = 0;
 		int id = -1;
@@ -395,7 +395,7 @@ namespace Mod::Util::Overlay_Serverside
 		}
 	}
 	std::vector<Vector2D> updatedScreenTexts;
-	void ScreenText(float flXpos, float flYpos, int line, const char *text, int r, int g, int b, int a, float flDuration) {
+	void ScreenText(float flXpos, float flYpos, unsigned int line, const char *text, int r, int g, int b, int a, float flDuration) {
 		if (filter.GetRecipientCount() == 0) return;
 
 		static int newTextId=3424234;

@@ -57,15 +57,15 @@ bool IExtractBase::Check()
 	
 	CScan<ExtractScanner> scan(CAddrAddrBounds((void *)addr_min, (void *)addr_max), this->m_BufExtract, this->m_MaskExtract);
 	if (!scan.ExactlyOneMatch()) {
-		DevMsg("IExtract::Check: FAIL: \"%s\": found %u matching regions:\n", this->m_pszFuncName, scan.Matches().size());
+		DevMsg("IExtract::Check: FAIL: \"%s\": found %zu matching regions:\n", this->m_pszFuncName, scan.Matches().size());
 		for (auto match : scan.Matches()) {
-			DevMsg("  +0x%04x\n", (uintptr_t)match - (uintptr_t)this->m_pFuncAddr);
+			DevMsg("  +0x%04" PRIdPTR "\n", (uintptr_t)match - (uintptr_t)this->m_pFuncAddr);
 		}
 		return false;
 	}
 	
 	if (!this->Validate((const uint8_t *)scan.FirstMatch())) {
-		DevMsg("IExtract::Check: FAIL: \"%s\": found 1 matching region (+0x%04x), but it was rejected by Validate()\n",
+		DevMsg("IExtract::Check: FAIL: \"%s\": found 1 matching region (+0x%04" PRIdPTR "), but it was rejected by Validate()\n",
 			this->m_pszFuncName, ((uintptr_t)scan.FirstMatch() - (uintptr_t)this->m_pFuncAddr));
 		return false;
 	}

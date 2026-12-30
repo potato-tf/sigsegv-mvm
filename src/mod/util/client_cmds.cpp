@@ -1039,12 +1039,8 @@ namespace Mod::Util::Client_Cmds
 			displaystr += CFmtStr("find pooled time: %.9f", timer.GetDuration().GetSeconds());
 		}
 		else if (strcmp(args[2], "rtticast") == 0) {
-			
-			float timespent_getrtti = 0.0f;
-			float timespent_cast = 0.0f;
+
 			CBaseEntity *testent = player;
-			CTFPlayer *resultplayer = nullptr;
-			CBaseObject *resultobj = nullptr;
 			CBaseEntity *gamerules = servertools->FindEntityByClassname(nullptr, "tf_gamerules");
 
 			auto rtti_base_entity = RTTI::GetRTTI<CBaseEntity>();
@@ -1053,8 +1049,8 @@ namespace Mod::Util::Client_Cmds
 			auto rtti_has_attributes = RTTI::GetRTTI<IHasAttributes>();
 			auto vtable_tf_player = RTTI::GetVTable<CTFPlayer>();
 
-			DevMsg("rtti tf player %zx %zx, dereferenced player %zx, dereferenced player -4 %zx, dereferenced player +4 %zx\n", vtable_tf_player, rtti_tf_player, *(uintptr_t *)player, *((uintptr_t *)player-1),*((uintptr_t *)player+1));
-			DevMsg("dereferenced player vtable %zx, dereferenced player vtable -4 %zx, dereferenced player vtable +4 %zx\n", **((uintptr_t**)player), (uintptr_t) *(*((rtti_t***)player)-1),*(*((uintptr_t**)player)+1));
+			DevMsg("rtti tf player %p %p, dereferenced player %" PRIdPTR ", dereferenced player -4 %" PRIdPTR ", dereferenced player +4 %" PRIdPTR "\n", vtable_tf_player, rtti_tf_player, *(uintptr_t *)player, *((uintptr_t *)player-1),*((uintptr_t *)player+1));
+			DevMsg("dereferenced player vtable %" PRIdPTR ", dereferenced player vtable -4 %" PRIdPTR ", dereferenced player vtable +4 %" PRIdPTR "\n", **((uintptr_t**)player), (uintptr_t) *(*((rtti_t***)player)-1),*(*((uintptr_t**)player)+1));
 			
 			timer.Start();
 			for(int i = 0; i < times; i++) {
@@ -1092,19 +1088,19 @@ namespace Mod::Util::Client_Cmds
 			ModCommandResponse("%s", displaystr.c_str());
 			displaystr = "";
 			displaystr += CFmtStr("\n\nrtti_cast casting tests: \n\n");
-			displaystr += CFmtStr("(tfplayer)entity->player %d | ", rtti_cast<CTFPlayer *>(testent));
-			displaystr += CFmtStr("(gamerules)entity->player %d | ", rtti_cast<CTFPlayer *>(gamerules));
-			displaystr += CFmtStr("(tfplayer)player->entity %d | ", rtti_cast<CBaseEntity *>(player));
-			displaystr += CFmtStr("(tfplayer)player->hasattributes %d | ", rtti_cast<IHasAttributes *>(player));
-			displaystr += CFmtStr("(tfplayer)player->hasattributes (static) %d | ", rtti_scast<IHasAttributes *>(player));
-			displaystr += CFmtStr("(tfplayer)player->iscorer %d | ", rtti_cast<IScorer *>(player));
-			displaystr += CFmtStr("(tfplayer)player->iscorer (static) %d | ", rtti_scast<IScorer *>(player));
-			displaystr += CFmtStr("(gamerules)entity->hasattributes %d | ", rtti_cast<IHasAttributes *>(gamerules));
-			displaystr += CFmtStr("(gamerules)entity->hasattributes (static) %d | ", rtti_scast<IHasAttributes *, CTFPlayer *>(gamerules));
-			displaystr += CFmtStr("(tfplayer)entity->hasattributes %d | ", rtti_cast<IHasAttributes *>(testent));
-			displaystr += CFmtStr("(tfplayer)object->entity %d | ", rtti_cast<CBaseEntity *>(reinterpret_cast<CBaseObject *>(testent)));
-			displaystr += CFmtStr("(tfplayer)entity->object %d | ", rtti_cast<CBaseObject *>(testent));
-			displaystr += CFmtStr("(tfplayer)player->object %d | ", rtti_cast<CBaseObject *>(player));
+			displaystr += CFmtStr("(tfplayer)entity->player %p | ", rtti_cast<CTFPlayer *>(testent));
+			displaystr += CFmtStr("(gamerules)entity->player %p | ", rtti_cast<CTFPlayer *>(gamerules));
+			displaystr += CFmtStr("(tfplayer)player->entity %p | ", rtti_cast<CBaseEntity *>(player));
+			displaystr += CFmtStr("(tfplayer)player->hasattributes %p | ", rtti_cast<IHasAttributes *>(player));
+			displaystr += CFmtStr("(tfplayer)player->hasattributes (static) %p | ", rtti_scast<IHasAttributes *>(player));
+			displaystr += CFmtStr("(tfplayer)player->iscorer %p | ", rtti_cast<IScorer *>(player));
+			displaystr += CFmtStr("(tfplayer)player->iscorer (static) %p | ", rtti_scast<IScorer *>(player));
+			displaystr += CFmtStr("(gamerules)entity->hasattributes %p | ", rtti_cast<IHasAttributes *>(gamerules));
+			displaystr += CFmtStr("(gamerules)entity->hasattributes (static) %p | ", rtti_scast<IHasAttributes *, CTFPlayer *>(gamerules));
+			displaystr += CFmtStr("(tfplayer)entity->hasattributes %p | ", rtti_cast<IHasAttributes *>(testent));
+			displaystr += CFmtStr("(tfplayer)object->entity %p | ", rtti_cast<CBaseEntity *>(reinterpret_cast<CBaseObject *>(testent)));
+			displaystr += CFmtStr("(tfplayer)entity->object %p | ", rtti_cast<CBaseObject *>(testent));
+			displaystr += CFmtStr("(tfplayer)player->object %p | ", rtti_cast<CBaseObject *>(player));
 
 			ModCommandResponse("%s", displaystr.c_str());
 			displaystr = "";
@@ -1131,9 +1127,9 @@ namespace Mod::Util::Client_Cmds
 			}*/
 
 			//if (bot != nullptr) {
-				displaystr += CFmtStr("rtti_cast %d | ", rtti_cast<IHasAttributes *>(player));
-				displaystr += CFmtStr("rtti_cast2 %d | ", rtti_cast<CBaseEntity *>(player));
-				displaystr += CFmtStr("player %d | ", player);
+				displaystr += CFmtStr("rtti_cast %p | ", rtti_cast<IHasAttributes *>(player));
+				displaystr += CFmtStr("rtti_cast2 %p | ", rtti_cast<CBaseEntity *>(player));
+				displaystr += CFmtStr("player %p | ", static_cast<void*>(player));
 			//}
 
 
@@ -1816,10 +1812,10 @@ namespace Mod::Util::Client_Cmds
 			struct rusage currentUsage;
 			if (gpGlobals->curtime < lastCheck || (int)gpGlobals->curtime > lastCheck) {
 				lastCheck = gpGlobals->curtime;
-				
+
 				if ( getrusage( RUSAGE_SELF, &currentUsage ) == 0 )
 				{
-					double flTimeDiff = (currentUsage.ru_utime.tv_sec + (currentUsage.ru_utime.tv_usec / 1000000.0)) - (s_lastUsage.ru_utime.tv_sec + (s_lastUsage.ru_utime.tv_usec / 1000000.0)) + 
+					double flTimeDiff = (currentUsage.ru_utime.tv_sec + (currentUsage.ru_utime.tv_usec / 1000000.0)) - (s_lastUsage.ru_utime.tv_sec + (s_lastUsage.ru_utime.tv_usec / 1000000.0)) +
 						(currentUsage.ru_stime.tv_sec + (currentUsage.ru_stime.tv_usec / 1000000.0)) - (s_lastUsage.ru_stime.tv_sec + (s_lastUsage.ru_stime.tv_usec / 1000000.0));
 					cpu_usage = flTimeDiff;
 
@@ -1846,8 +1842,8 @@ namespace Mod::Util::Client_Cmds
 					textparam.fadeoutTime = 0.f;
 					textparam.holdTime = 1.1f;
 					textparam.fxTime = 1.0f;
-					
-					for (int i = 1; i < ARRAYSIZE(cpu_show_player); i++) {
+
+					for (unsigned int i = 1; i < ARRAYSIZE(cpu_show_player); i++) {
 						auto player = UTIL_PlayerByIndex(i);
 						bool alwaysShow = cpu_show_player[i] == 1 || cpu_show_player[i] == 2;
 						if (player != nullptr && !player->IsBot() && cpu_show_player[i] != 3 && PlayerIsSMAdmin(player) && (highCpu || highEdict || highEnt || alwaysShow)) {
@@ -1870,7 +1866,6 @@ namespace Mod::Util::Client_Cmds
 							cpu_show_player[i] = 0;
 						}
 					}
-					
 				}
 			}
 

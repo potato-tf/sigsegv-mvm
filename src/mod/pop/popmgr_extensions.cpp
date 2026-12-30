@@ -1200,7 +1200,7 @@ namespace Mod::Pop::PopMgr_Extensions
 	void RestoreStateInfoBetweenMissions()
 	{
 		// Only restore selected loadout items if there are enough loadout items in the target mission
-		if (state.m_ExtraLoadoutItems.size() >= Mod::Etc::Mapentity_Additions::change_level_info.loadoutItemsCount) {
+		if (static_cast<int>(state.m_ExtraLoadoutItems.size()) >= Mod::Etc::Mapentity_Additions::change_level_info.loadoutItemsCount) {
 			state.m_SelectedLoadoutItems = Mod::Etc::Mapentity_Additions::change_level_info.selectedLoadoutItems;
 			state.m_BoughtLoadoutItems = Mod::Etc::Mapentity_Additions::change_level_info.boughtLoadoutItems;
 		}
@@ -3558,7 +3558,7 @@ namespace Mod::Pop::PopMgr_Extensions
         virtual void OnMenuSelect(IBaseMenu *menu, int client, unsigned int item) {
 			int id = strtol(menu->GetItemInfo(item, nullptr), nullptr, 10);
 
-			if (id >= state.m_ExtraLoadoutItems.size()) return;
+			if (id >= static_cast<int>(state.m_ExtraLoadoutItems.size())) return;
 
 			auto &set = state.m_SelectedLoadoutItems[player->GetSteamID()];
 			auto find = set.find(id);
@@ -5828,7 +5828,7 @@ namespace Mod::Pop::PopMgr_Extensions
 
 		state.m_ExtraSpawnPoints.emplace_back(spawnpoint);
 
-		DevMsg("Parse_ExtraSpawnPoint: #%d, %08x, name \"%s\", teamnum %d, origin [ % 7.1f % 7.1f % 7.1f ], angles [ % 7.1f % 7.1f % 7.1f ]\n",
+		DevMsg("Parse_ExtraSpawnPoint: #%d, %" PRIdPTR ", name \"%s\", teamnum %d, origin [ % 7.1f % 7.1f % 7.1f ], angles [ % 7.1f % 7.1f % 7.1f ]\n",
 			ENTINDEX(spawnpoint), (uintptr_t)spawnpoint, STRING(spawnpoint->GetEntityName()), spawnpoint->GetTeamNumber(),
 			VectorExpand(spawnpoint->GetAbsOrigin()), VectorExpand(spawnpoint->GetAbsAngles()));
 	}

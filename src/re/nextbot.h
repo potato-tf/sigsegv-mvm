@@ -163,7 +163,7 @@ public:
 			
 			if (actor == nullptr && action->m_Behavior != nullptr && action->m_Behavior->m_Actor != nullptr) {
 				actor = action->m_Behavior->m_Actor;
-				Msg("IHotplugAction<%s>::UnloadAll: WARNING: action [0x%08X \"%s\"] has null actor; but its behavior has non-null actor [0x%08X #%d \"%s\" alive:%s]!\n",
+				Msg("IHotplugAction<%s>::UnloadAll: WARNING: action [0x%" PRIdPTR " \"%s\"] has null actor; but its behavior has non-null actor [0x%" PRIdPTR " #%d \"%s\" alive:%s]!\n",
 					TypeName<T>(true), (uintptr_t)action, action->GetName(), (uintptr_t)actor, ENTINDEX(actor), actor->IsPlayer() ? ToBasePlayer(actor)->GetPlayerName() : "", (actor->IsAlive() ? "true" : "false"));
 			}
 			
@@ -204,27 +204,27 @@ public:
 					}
 				};
 				
-				Msg("IHotplugAction<%s>::UnloadAll: WARNING: action [0x%08X \"%s\"] has null actor!\n", TypeName<T>(true), (uintptr_t)action, action->GetName());
+				Msg("IHotplugAction<%s>::UnloadAll: WARNING: action [0x%" PRIdPTR " \"%s\"] has null actor!\n", TypeName<T>(true), (uintptr_t)action, action->GetName());
 				Msg("  GetFullName(): \"%s\"\n", action->GetFullName());
 				Msg("  DebugString(): \"%s\"\n", action->DebugString());
 				Msg("  m_bStarted:          %s\n", l_BoolStr(action->m_bStarted));
 				Msg("  m_bSuspended:        %s\n", l_BoolStr(action->m_bSuspended));
 				Msg("  m_Result:            [transition:%s action:\"%s\" reason:\"%s\" severity:%s]\n", l_EDR_Str_Transition(action->m_Result), l_EDR_Str_Action(action->m_Result), l_EDR_Str_Reason(action->m_Result), l_EDR_Str_Severity(action->m_Result));
-				Msg("  m_ActionParent:      [0x%08X \"%s\"]\n", (uintptr_t)action->m_ActionParent,      l_Action_GetName(action->m_ActionParent));
-				Msg("  m_ActionChild:       [0x%08X \"%s\"]\n", (uintptr_t)action->m_ActionChild,       l_Action_GetName(action->m_ActionChild));
-				Msg("  m_ActionWeSuspended: [0x%08X \"%s\"]\n", (uintptr_t)action->m_ActionWeSuspended, l_Action_GetName(action->m_ActionWeSuspended));
-				Msg("  m_ActionSuspendedUs: [0x%08X \"%s\"]\n", (uintptr_t)action->m_ActionSuspendedUs, l_Action_GetName(action->m_ActionSuspendedUs));
-				Msg("  m_Behavior:          0x%08X\n", (uintptr_t)action->m_Behavior);
+				Msg("  m_ActionParent:      [0x%" PRIdPTR " \"%s\"]\n", (uintptr_t)action->m_ActionParent,      l_Action_GetName(action->m_ActionParent));
+				Msg("  m_ActionChild:       [0x%" PRIdPTR " \"%s\"]\n", (uintptr_t)action->m_ActionChild,       l_Action_GetName(action->m_ActionChild));
+				Msg("  m_ActionWeSuspended: [0x%" PRIdPTR " \"%s\"]\n", (uintptr_t)action->m_ActionWeSuspended, l_Action_GetName(action->m_ActionWeSuspended));
+				Msg("  m_ActionSuspendedUs: [0x%" PRIdPTR " \"%s\"]\n", (uintptr_t)action->m_ActionSuspendedUs, l_Action_GetName(action->m_ActionSuspendedUs));
+				Msg("  m_Behavior:          0x%" PRIdPTR "\n", (uintptr_t)action->m_Behavior);
 				if (action->m_Behavior != nullptr) {
 					Msg("  m_Behavior->m_strName:                  \"%s\"\n", action->m_Behavior->m_strName.Get());
-					Msg("  m_Behavior->m_MainAction:               0x%08X \"%s\"\n", (uintptr_t)action->m_Behavior->m_MainAction, l_Action_GetName(action->m_Behavior->m_MainAction));
+					Msg("  m_Behavior->m_MainAction:               0x%" PRIdPTR " \"%s\"\n", (uintptr_t)action->m_Behavior->m_MainAction, l_Action_GetName(action->m_Behavior->m_MainAction));
 					Msg("  m_Behavior->m_DestroyedActions.Count(): %d\n", action->m_Behavior->m_DestroyedActions.Count());
 					for (int i = 0; i < action->m_Behavior->m_DestroyedActions.Count(); ++i) {
 						Action<T> *daction = action->m_Behavior->m_DestroyedActions[i];
 						if (daction == nullptr) {
 							Msg("   [%2d] nullptr\n", i);
 						} else {
-							Msg("   [%2d] 0x%08X \"%s\" started:%s suspended:%s behavior:0x%08X\n", i, (uintptr_t)daction, daction->GetName(), l_BoolStr(daction->m_bStarted), l_BoolStr(daction->m_bSuspended), (uintptr_t)daction->m_Behavior);
+							Msg("   [%2d] 0x%" PRIdPTR " \"%s\" started:%s suspended:%s behavior:0x%" PRIdPTR "\n", i, (uintptr_t)daction, daction->GetName(), l_BoolStr(daction->m_bStarted), l_BoolStr(daction->m_bSuspended), (uintptr_t)daction->m_Behavior);
 							Msg("         \"%s\"\n", daction->DebugString());
 						}
 					}
@@ -232,7 +232,7 @@ public:
 				
 				if (action->m_Behavior != nullptr && action->m_Behavior->m_Actor != nullptr) {
 					actor = action->m_Behavior->m_Actor;
-					Msg("IHotplugAction<%s>::UnloadAll: WARNING: action [0x%08X \"%s\"] has null actor; but its behavior has non-null actor [0x%08X #%d \"%s\" alive:%s]!\n",
+					Msg("IHotplugAction<%s>::UnloadAll: WARNING: action [0x%" PRIdPTR " \"%s\"] has null actor; but its behavior has non-null actor [0x%" PRIdPTR " #%d \"%s\" alive:%s]!\n",
 						TypeName<T>(true), (uintptr_t)action, action->GetName(), (uintptr_t)actor, ENTINDEX(actor), actor->IsPlayer() ? ToBasePlayer(actor)->GetPlayerName() : "", (actor->IsAlive() ? "true" : "false"));
 				}
 			}

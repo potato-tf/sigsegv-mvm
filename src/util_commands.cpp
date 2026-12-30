@@ -36,19 +36,19 @@ CON_COMMAND_F(find_ent_ex, "Find and list all entities with classnames or target
 		nMaxClass  = Max(nMaxClass,  strlen("CLASSNAME"));
 		nMaxTarget = Max(nMaxTarget, strlen("TARGETNAME"));
 		
-		Msg("   %-8s  %-*s  %-*s\n", "ENTINDEX", nMaxClass, "CLASSNAME", nMaxTarget, "TARGETNAME");
+		Msg("   %-8s  %-*s  %-*s\n", "ENTINDEX", static_cast<int>(nMaxClass), "CLASSNAME", static_cast<int>(nMaxTarget), "TARGETNAME");
 		
 		for (const auto& pair : matches) {
 			int entindex         = pair.first;
 			CBaseEntity *pEntity = pair.second;
 			
 			Msg("   %-8s  %-*s  %-*s\n", (const char *)CFmtStr("#%d", entindex),
-				nMaxClass,  (const char *)CFmtStr("'%s'", pEntity->GetClassname()),
-				nMaxTarget, (const char *)CFmtStr("'%s'", STRING(pEntity->GetEntityName())));
+				static_cast<int>(nMaxClass),  (const char *)CFmtStr("'%s'", pEntity->GetClassname()),
+				static_cast<int>(nMaxTarget), (const char *)CFmtStr("'%s'", STRING(pEntity->GetEntityName())));
 		}
 	}
 	
-	Msg("Found %u matches, out of %u total entities.\n", matches.size(), nTotalEntities);
+	Msg("Found %zu matches, out of %zu total entities.\n", matches.size(), nTotalEntities);
 }
 
 

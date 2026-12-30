@@ -798,7 +798,7 @@ public:
 		
 		CScan<MyScanner> scan1(CLibSegBounds(Library::ENGINE, Segment::TEXT), seek, mask);
 		if (!scan1.ExactlyOneMatch()) {
-			DevMsg("%s: %u matches\n", this->GetName(), scan1.Matches().size());
+			DevMsg("%s: %zu matches\n", this->GetName(), scan1.Matches().size());
 			return false;
 		}
 		

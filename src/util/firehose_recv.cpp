@@ -189,7 +189,7 @@ void FirehoseRecv::InternalRecv()
 	}
 	
 	size_t bytes = result;
-	DevMsg("FirehoseRecv::InternalRecv: received %u bytes\n", bytes);
+	DevMsg("FirehoseRecv::InternalRecv: received %zu bytes\n", bytes);
 	
 	// BUG: the copy_n operation isn't actually increasing the size of m_Data
 	{

@@ -64,7 +64,7 @@ namespace Prof_MvM_Shield_Events
 	DETOUR_DECL_MEMBER(void, CDamageAccountPanel_DisplayDamageFeedback, CTFPlayer *pPlayer, CBaseCombatCharacter *pVictim, int iDamageAmount, int iHealth, bool bCrit)
 	{
 		if (cvar_trace.GetBool()) {
-			DevMsg("ENTER CDamageAccountPanel::DisplayDamageFeedback(%08x, %08x, %d, %d, %s)\n",
+			DevMsg("ENTER CDamageAccountPanel::DisplayDamageFeedback(%08" PRIdPTR ", %08" PRIdPTR ", %d, %d, %s)\n",
 				(uintptr_t)pPlayer, (uintptr_t)pVictim, iDamageAmount, iHealth, (bCrit ? "true" : "false"));
 		}
 		
@@ -90,7 +90,7 @@ namespace Prof_MvM_Shield_Events
 	
 	DETOUR_DECL_MEMBER(bool, vgui_AnimationController_StartAnimationSequence, const char *sequenceName)
 	{
-		const char *name = CFmtStr("vgui::AnimationController::StartAnimationSequence(\"%s\")", sequenceName);
+		CFmtStr name("vgui::AnimationController::StartAnimationSequence(\"%s\")", sequenceName);
 		
 		if (cvar_trace.GetBool()) {
 			DevMsg("ENTER vgui::AnimationController::StartAnimationSequence(\"%s\")\n", sequenceName);

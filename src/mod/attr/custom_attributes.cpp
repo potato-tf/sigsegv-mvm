@@ -900,13 +900,13 @@ namespace Mod::Attr::Custom_Attributes
 
 				if (spreadPattern != nullptr) {
 					const auto v{vi::split_str(spreadPattern, "|")};
-					int counter = patternNoRollback != 0 ? MIN(v.size() - 1, spreadMod->shootNum) : spreadMod->shootNum % v.size();
+					int counter = patternNoRollback != 0 ? MIN(static_cast<int>(v.size() - 1), spreadMod->shootNum) : spreadMod->shootNum % v.size();
 					UTIL_StringToAnglesAlt(angleOffset,v[counter].data());
 				}
 
 				if (offsetPattern != nullptr) {
 					const auto v{vi::split_str(offsetPattern, "|")};
-					int counter = patternNoRollback != 0 ? MIN(v.size() - 1, spreadMod->shootNum) : spreadMod->shootNum % v.size();
+					int counter = patternNoRollback != 0 ? MIN(static_cast<int>(v.size() - 1), spreadMod->shootNum) : spreadMod->shootNum % v.size();
 					Vector orig;
 					UTIL_StringToVectorAlt(orig,v[counter].data());
 					VectorRotate(orig, player->pl->v_angle, originOffset);
@@ -914,7 +914,7 @@ namespace Mod::Attr::Custom_Attributes
 
 				if (attributePattern != nullptr) {
 					const auto v{vi::split_str(attributePattern, "&")};
-					int counter = patternNoRollback != 0 ? MIN(v.size() - 1, spreadMod->shootNum) : spreadMod->shootNum % v.size();
+					int counter = patternNoRollback != 0 ? MIN(static_cast<int>(v.size() - 1), spreadMod->shootNum) : spreadMod->shootNum % v.size();
 					attributePatternCurrent = v[counter];
 				}
 

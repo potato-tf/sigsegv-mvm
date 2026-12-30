@@ -453,7 +453,7 @@ namespace Mod::Pop::Tank_Extensions
 	{
 		auto spawner = reinterpret_cast<CTankSpawner *>(this);
 		
-		DevMsg("CTankSpawner::Spawn %08x\n", (uintptr_t)this);
+		DevMsg("CTankSpawner::Spawn %" PRIdPTR "\n", (uintptr_t)this);
 		
 		SCOPED_INCREMENT(rc_CTankSpawner_Spawn);
 		current_spawner = spawner;

@@ -25,35 +25,34 @@ namespace Mod::Perf::Virtual_Call_Optimize
 		CPatch_ReplaceFunction(const std::string &function, IProp *add, IProp *deref) : CPatch(9), func(function), data(9), propAdd(add), propDeref(deref) {
             this->data.CopyFrom(data);
         }
-		
+
 		virtual const char *GetFuncName() const override { return func.c_str(); }
 		virtual uint32_t GetFuncOffMin() const override  { return 0x0000; }
 		virtual uint32_t GetFuncOffMax() const override  { return 0x0000; } // @ +0x00af
-		
+
 		virtual bool GetVerifyInfo(ByteBuf& buf, ByteBuf& mask) const override
 		{
-			
 			mask.SetAll(0x00);
-			
+
 			return true;
 		}
-		
+
 		virtual bool GetPatchInfo(ByteBuf& buf, ByteBuf& mask) const override
 		{
 			mask.SetAll(0xFF);
-			
+
 			return true;
 		}
-		
+
 		virtual bool AdjustPatchInfo(ByteBuf& buf) const override
 		{
 			return true;
 		}
-        IProp *propAdd;
-        IProp *propDeref;
-
         std::string func;
         ByteBuf data;
+
+        IProp *propAdd;
+        IProp *propDeref;
 	};
 
     uint8_t s_Buf_CBaseEntity_GetNetworkable[] {
@@ -493,15 +492,13 @@ namespace Mod::Perf::Virtual_Call_Optimize
     bool ReplaceMemory(uint8_t *buf, int callSize, int add, int deref1 = INT_MIN, int deref2 = INT_MIN, DerefMode derefMode = DEREF_INT)
     {
         size_t size = callSize;
-        DevMsg("Size %d\n", size);
-        auto callReg = buf[-2] & 7;
+        DevMsg("Size %zu\n", size);
         uint8_t thisReg = 255;
         uint8_t derefDestReg = 255;
-        uint8_t derefSourceReg = 255;
         bool needToMov = true;
         std::vector<uint8_t> carryOverPostEsp;
         std::vector<uint8_t> carryOverPreEsp;
-        //Skip some mov operations if they are 
+        //Skip some mov operations if they are
         while (true) {
             int toSkip = 0;
             if (buf[-size-6] == 0x8D && (buf[-size-5] & 0x80) == 0x80){
@@ -545,7 +542,6 @@ namespace Mod::Perf::Virtual_Call_Optimize
             // }
             if (buf[pos - 2] == 0x8B) {
                 derefDestReg = (buf[pos - 1] & 0x38) >> 3;
-                derefSourceReg = buf[pos - 1] & 0x7;
             }
         }
         else {
@@ -634,7 +630,7 @@ namespace Mod::Perf::Virtual_Call_Optimize
 
             // Skip if cannot fit replace data
             if (replace.size() > size) {
-                DevMsg("Cannot fit replace data of size %d into %d\n Replace Data: ", replace.size(), size);
+                DevMsg("Cannot fit replace data of size %zu into %zu\n Replace Data: ", replace.size(), size);
                     for (size_t i = 0; i<replace.size();i++) {
                     DevMsg(" %02hhX", replace[i]);
                 }

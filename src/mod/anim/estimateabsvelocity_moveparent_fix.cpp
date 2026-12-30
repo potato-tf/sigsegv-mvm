@@ -77,7 +77,7 @@ namespace Mod::Anim::EstimateAbsVelocity_MoveParent_Fix
 			// METHOD #1: just use GetAbsVelocity instead (non-ideal but easy)
 			
 			vel = ent->GetAbsVelocity();
-			DevMsg("C_BaseEntity::EstimateAbsVelocity [#%d %08x]: was % 7.1f, now % 7.1f\n",
+			DevMsg("C_BaseEntity::EstimateAbsVelocity [#%d %08" PRIdPTR "]: was % 7.1f, now % 7.1f\n",
 				ent->entindex(), (uintptr_t)ent, old_vel.Length(), vel.Length());
 #elif 0
 			// METHOD #2: directly compensate for the move-parent's velocity (better but harder)

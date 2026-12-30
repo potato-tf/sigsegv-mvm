@@ -810,7 +810,7 @@ void Parse_AddCond(std::vector<AddCond> &addconds, KeyValues *kv)
         return;
     }
     
-    DevMsg("CTFBotSpawner %08x: add AddCond(%d, %f)\n", (uintptr_t)&addconds, addcond.cond, addcond.duration);
+    DevMsg("CTFBotSpawner %" PRIdPTR ": add AddCond(%d, %f)\n", (uintptr_t)&addconds, addcond.cond, addcond.duration);
     addconds.push_back(addcond);
 }
 
@@ -893,7 +893,7 @@ bool Parse_PeriodicTask(std::vector<std::shared_ptr<PeriodicTask>> &periodic_tas
         //	task.spell_type = spawners[spawner].periodic_templ.size()-1;
         //}
     }
-    DevMsg("CTFBotSpawner %08x: add periodic(%f, %f)\n", (uintptr_t)&periodic_tasks, task.cooldown, task.delay);
+    DevMsg("CTFBotSpawner %" PRIdPTR ": add periodic(%f, %f)\n", (uintptr_t)&periodic_tasks, task.cooldown, task.delay);
     periodic_tasks.push_back(std::move(taskPtr));
     return true;
 }
@@ -991,7 +991,7 @@ void ApplyAddCond(CTFBot *bot, std::vector<AddCond> &addconds, std::vector<Delay
 {
     for (auto addcond : addconds) {
         if (addcond.delay == 0.0f && addcond.health_below == 0) {
-            DevMsg("CTFBotSpawner %08x: applying AddCond(%d, %f)\n", (uintptr_t)bot, addcond.cond, addcond.duration);
+            DevMsg("CTFBotSpawner %" PRIdPTR ": applying AddCond(%d, %f)\n", (uintptr_t)bot, addcond.cond, addcond.duration);
             bot->m_Shared->AddCond(addcond.cond, addcond.duration);
         } else {
             delayed_addconds.push_back({

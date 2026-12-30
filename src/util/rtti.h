@@ -53,7 +53,7 @@ const char *TypeName(T *t, bool demangle = false)
 			return TYPEID_RAW_NAME(typeinfo);
 		}
 	} catch (const std::bad_typeid& e) {
-		Msg("%s: with 0x%08X: caught std::bad_typeid: %s\n", __PRETTY_FUNCTION__, (uintptr_t)t, e.what());
+		Msg("%s: with 0x%08" PRIdPTR ": caught std::bad_typeid: %s\n", __PRETTY_FUNCTION__, (uintptr_t)t, e.what());
 		return "<bad_typeid>";
 	}
 }

@@ -128,14 +128,17 @@ namespace Mod::Etc::Heat_Seeking_Rockets
 		auto proj = reinterpret_cast<CBaseProjectile *>(this);
 		CBaseEntity *original = proj->GetOriginalLauncher();
 		DETOUR_MEMBER_CALL(launcher);
-		if (launcher == nullptr && newRocketOwner != nullptr && newRocketOwner->GetBuilder() != nullptr) {
-			launcher = newRocketOwner->GetBuilder();
-		}
-		if (launcher != nullptr && original == nullptr) {
-			auto weapon = static_cast<CTFWeaponBaseGun *>(launcher->MyCombatWeaponPointer());
-			CBaseEntity *provider = weapon != nullptr ? weapon : launcher;
-			if (provider != nullptr && (weapon == nullptr || weapon->GetOwnerEntity() != nullptr && weapon->GetOwnerEntity()->IsPlayer())) {
 
+		if (!launcher && newRocketOwner && newRocketOwner->GetBuilder())
+			launcher = newRocketOwner->GetBuilder();
+
+		if (launcher && !original)
+		{
+			auto weapon = static_cast<CTFWeaponBaseGun *>(launcher->MyCombatWeaponPointer());
+			CBaseEntity *provider = weapon ? weapon : launcher;
+
+			if (provider && (!weapon || (weapon->GetOwnerEntity() && weapon->GetOwnerEntity()->IsPlayer())))
+			{
 				HomingRockets &homing = *(GetExtraProjectileData(proj)->homing = new HomingRockets());
 
 				CALL_ATTRIB_HOOK_FLOAT_ON_OTHER(provider, homing.turn_power, mod_projectile_heat_seek_power);

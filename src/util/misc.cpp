@@ -17,9 +17,9 @@ static void HexDump_Internal(LINE_FUNC&& line_func, const void *ptr, size_t len,
 		
 		char buf[256];
 		if (absolute) {
-			V_snprintf(buf, sizeof(buf), "%08x:  %*s  %*s  %*s  %*s  |%*s|\n", (uintptr_t)ptr + i, 11, "", 11, "", 11, "", 11, "", n, "");
+			V_snprintf(buf, sizeof(buf), "%" PRIdPTR ":  %*s  %*s  %*s  %*s  |%*s|\n", (uintptr_t)ptr + i, 11, "", 11, "", 11, "", 11, "", static_cast<int>(n), "");
 		} else {
-			V_snprintf(buf, sizeof(buf), "%06x:  %*s  %*s  %*s  %*s  |%*s|\n", i, 11, "", 11, "", 11, "", 11, "", n, "");
+			V_snprintf(buf, sizeof(buf), "%06zu:  %*s  %*s  %*s  %*s  |%*s|\n", i, 11, "", 11, "", 11, "", 11, "", static_cast<int>(n), "");
 		}
 		
 		for (size_t j = 0; j < n; ++j) {
@@ -237,7 +237,7 @@ bool ResolvePlayerStuck(CBasePlayer *player, float oldScale, float maxMove, bool
 			Vector( 0, 0, flPlayerHeight * 0.5 + flExtraHeight ),
 			Vector( 0, 0, -flPlayerHeight - flExtraHeight )
 		};
-		for ( int i=0; i<ARRAYSIZE( vTest ); ++i )
+		for (unsigned int i = 0; i < ARRAYSIZE( vTest ); ++i )
 		{
 			Vector vTestPos = vOrigin + vTest[i];
 			handleHit = movement->TestPlayerPosition(vTestPos, COLLISION_GROUP_PLAYER_MOVEMENT, result);

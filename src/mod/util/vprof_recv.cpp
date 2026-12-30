@@ -182,7 +182,7 @@ namespace Mod::Util::VProf_Recv
 			size_t total;
 			
 			if (avail < sizeof(total)) {
-				DevMsg("RecvFrame: %u bytes are available, but we need 4+ for header\n", avail);
+				DevMsg("RecvFrame: %zu bytes are available, but we need 4+ for header\n", avail);
 				return;
 			}
 			
@@ -192,19 +192,19 @@ namespace Mod::Util::VProf_Recv
 			}
 			
 			if (avail < sizeof(total) + total) {
-				DevMsg("RecvFrame: %u bytes are available, but we need %u for the entire message\n", avail, sizeof(total) + total);
+				DevMsg("RecvFrame: %zu bytes are available, but we need %zu for the entire message\n", avail, sizeof(total) + total);
 				return;
 			}
 			
 			this->m_Recver->Skip(sizeof(total));
 			
-			DevMsg("RecvFrame: resizing buffer to fit %u bytes\n", total);
+			DevMsg("RecvFrame: resizing buffer to fit %zu bytes\n", total);
 			this->m_Buffer.resize(total);
 			
 			DevMsg("RecvFrame: starting recv loop\n");
 			for (size_t recvd = 0; recvd < total; ) {
 				recvd += this->m_Recver->Recv((total - recvd), this->m_Buffer.data() + recvd);
-				DevMsg("RecvFrame: after recv, progress is now %u/%u\n", recvd, total);
+				DevMsg("RecvFrame: after recv, progress is now %zu/%zu\n", recvd, total);
 			}
 			DevMsg("RecvFrame: finished recv loop\n");
 			

@@ -150,7 +150,7 @@ void FirehoseSend::InternalSend(size_t len, const uint8_t *src)
 	
 	size_t bytes = result;
 	if (bytes != len) {
-		Warning("FirehoseSend::InternalSend: only sent %u/%u bytes\n", bytes, len);
+		Warning("FirehoseSend::InternalSend: only sent %zu/%zu bytes\n", bytes, len);
 	} else {
 		DevMsg("FirehoseSend::InternalSend: success\n");
 	}

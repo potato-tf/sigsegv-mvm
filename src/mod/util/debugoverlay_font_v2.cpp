@@ -98,7 +98,7 @@ namespace Mod::Util::DebugOverlay_Font_v2
 			if (cvar_fg_outline   .GetBool()) flags |= vgui::ISurface::FONTFLAG_OUTLINE;
 			
 			bool bFGOK = g_pVGuiSurface->SetFontGlyphSet(hFontFG, name, tall, weight, blur, scanlines, flags);
-			DevMsg("UpdateDebugOverlayFonts: FG: %-3s %08lx\n", (bFGOK ? "OK" : "BAD"), hFontFG);
+			DevMsg("UpdateDebugOverlayFonts: FG: %-3s %08u\n", (bFGOK ? "OK" : "BAD"), hFontFG);
 			
 			bFGDirty = false;
 		}
@@ -123,7 +123,7 @@ namespace Mod::Util::DebugOverlay_Font_v2
 			if (cvar_bg_outline   .GetBool()) flags |= vgui::ISurface::FONTFLAG_OUTLINE;
 			
 			bool bBGOK = g_pVGuiSurface->SetFontGlyphSet(hFontBG, name, tall, weight, blur, scanlines, flags);
-			DevMsg("UpdateDebugOverlayFonts: BG: %-3s %08lx\n", (bBGOK ? "OK" : "BAD"), hFontBG);
+			DevMsg("UpdateDebugOverlayFonts: BG: %-3s %08u\n", (bBGOK ? "OK" : "BAD"), hFontBG);
 			
 			bBGDirty = false;
 		}
