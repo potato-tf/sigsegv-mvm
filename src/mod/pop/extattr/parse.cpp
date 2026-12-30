@@ -57,6 +57,9 @@ namespace Mod::Pop::ExtAttr::Parse
 			} else if (V_stricmp(val, "IgnoreNoDamageAlly") == 0) {
 				DevMsg("  found: ExtAttr IgnoreNoDamageAlly\n");
 				ext.TurnOn(CTFBot::ExtendedAttr::IGNORE_NO_DAMAGE_ALLY);
+			} else if (V_stricmp(val, "ImprovedAirblast") == 0) {
+				DevMsg("  found: ExtAttr ImprovedAirblast\n");
+				ext.TurnOn(CTFBot::ExtendedAttr::IMPROVED_AIRBLAST);
 			} else {
 				Warning("TFBotSpawner: Invalid extended attribute '%s'\n", val);
 			}

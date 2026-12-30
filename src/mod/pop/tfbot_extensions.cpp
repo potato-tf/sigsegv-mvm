@@ -1436,11 +1436,13 @@ namespace Mod::Pop::TFBot_Extensions
 	{
 		SCOPED_INCREMENT(rc_CTFBot_ShouldFireCompressionBlast);
 
-		if (!TFGameRules()->IsMannVsMachineMode() || !improved_airblast.GetBool())
+		if (!TFGameRules()->IsMannVsMachineMode())
 			return DETOUR_MEMBER_CALL();
 
 		auto bot = reinterpret_cast<CTFBot *>(this);
-		
+		if (!bot->HasImprovedAirblast())
+			return DETOUR_MEMBER_CALL();
+
 		int difficulty = bot->m_nBotSkill;
 		totaltries += 1;
 		if ( difficulty == 0 )

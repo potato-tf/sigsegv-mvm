@@ -1487,6 +1487,8 @@ WaveSchedule
 					//IfHealthAbove 0 //When set, the task activates only when the bot health is above specified value
 				}
 
+				//ExtAttr ImprovedAirblast [$SIGSEGV] // Deflect arrows, grenades and stickybombs
+
 				UseCustomModel "models/bots/merasmus/merasmus.mdl" [$SIGSEGV] //Use custom model
 				UseHumanAnimations 1 [$SIGSEGV] // Use normal class animations instead of a bot / custom model ones
 

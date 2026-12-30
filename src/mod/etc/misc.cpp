@@ -3,12 +3,12 @@
 #include "stub/tfweaponbase.h"
 #include "stub/projectiles.h"
 #include "stub/objects.h"
+#include "stub/tfbot.h"
 #include "stub/tfentities.h"
 #include "stub/nextbot_cc.h"
 #include "stub/gamerules.h"
 #include "stub/nav.h"
 #include "stub/misc.h"
-#include "util/backtrace.h"
 #include "util/clientmsg.h"
 #include "util/misc.h"
 #include "util/iterate.h"
@@ -17,14 +17,40 @@
 
 namespace Mod::Etc::Misc
 {
-
 	DETOUR_DECL_MEMBER(bool, CTFProjectile_Rocket_IsDeflectable)
 	{
+		if (!TFGameRules()->IsMannVsMachineMode())
+			return DETOUR_MEMBER_CALL();
+
 		auto ent = reinterpret_cast<CTFProjectile_Rocket *>(this);
 
-		if (TFGameRules()->IsMannVsMachineMode() && strcmp(ent->GetClassname(), "tf_projectile_balloffire") == 0) {
+		if (FStrEq(ent->GetClassname(), "tf_projectile_balloffire"))
 			return false;
-		}
+
+		return DETOUR_MEMBER_CALL();
+	}
+
+	CTFBot* ReflectingBot;
+
+	DETOUR_DECL_MEMBER(bool, CTFBot_ShouldFireCompressionBlast)
+	{
+		ReflectingBot = reinterpret_cast<CTFBot*>(this);
+		auto ret = DETOUR_MEMBER_CALL();
+		ReflectingBot = nullptr;
+		return ret;
+	}
+
+	DETOUR_DECL_MEMBER(bool, CTFProjectile_Arrow_IsDeflectable)
+	{
+		if (!TFGameRules()->IsMannVsMachineMode())
+			return DETOUR_MEMBER_CALL();
+
+		if (!ReflectingBot)
+			return DETOUR_MEMBER_CALL();
+
+		// Allow arrows to still be deflected by Deflector heavies etc.
+		if (ReflectingBot->IsPlayerClass(TF_CLASS_PYRO) && !ReflectingBot->HasImprovedAirblast())
+			return false;
 
 		return DETOUR_MEMBER_CALL();
 	}
@@ -273,6 +299,9 @@ namespace Mod::Etc::Misc
 		{
             // Make dragons fury projectile non reflectable in mvm
 			MOD_ADD_DETOUR_MEMBER(CTFProjectile_Rocket_IsDeflectable, "CTFProjectile_Rocket::IsDeflectable");
+			// Make pene huntsman non reflectable in mvm
+			MOD_ADD_DETOUR_MEMBER(CTFProjectile_Arrow_IsDeflectable, "CTFProjectile_Arrow::IsDeflectable");
+			MOD_ADD_DETOUR_MEMBER(CTFBot_ShouldFireCompressionBlast, "CTFBot::ShouldFireCompressionBlast");
 
 			// Make unowned sentry rocket deal damage
 			MOD_ADD_DETOUR_MEMBER(CTFBaseRocket_Explode,    "CTFBaseRocket::Explode");
