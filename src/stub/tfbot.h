@@ -187,6 +187,7 @@ public:
 			MEDIC_LOOK_AT_THREATS = 12,
 			IGNORE_NO_DAMAGE = 13,
 			IGNORE_NO_DAMAGE_ALLY = 14,
+			IMPROVED_AIRBLAST = 15,
 		};
 
 		ExtendedAttr& operator=(const ExtendedAttr&) = default;
@@ -351,6 +352,11 @@ public:
 	}
 	static void ClearExtAttr() {
 		s_ExtAttrs.clear();
+	}
+	bool HasImprovedAirblast()
+	{
+		static ConVarRef improved_airblast("sig_bot_improved_airblast");
+		return improved_airblast.GetBool() || ExtAttr()[CTFBot::ExtendedAttr::IMPROVED_AIRBLAST];
 	}
 #endif
 	
