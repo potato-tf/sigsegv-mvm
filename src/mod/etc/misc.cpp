@@ -357,7 +357,7 @@ namespace Mod::Etc::Misc
 	DETOUR_DECL_STATIC(void, Script_StringToFile, const char *filename, const char *string)
 	{
 		// Delete oldest files if over the limit
-		char filepath[512];
+		char filepath[512+256];
 		snprintf(filepath, sizeof(filepath), "%s/scriptdata/%s",g_SMAPI->GetBaseDir(), filename);
 		struct stat stats;
 		std::string oldestFile;

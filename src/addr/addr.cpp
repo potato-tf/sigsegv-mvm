@@ -156,13 +156,13 @@ void AddrManager::CC_ListAddrs(const CCommand& cmd)
 		for (auto addr : addrs_sorted) {
 			switch (addr->GetState()) {
 			case IAddr::State::INITIAL:
-				Msg("%-*s  %-8s  %s\n", max_libname_len, LibMgr::Lib_ToString(addr->GetLibrary()), "INITIAL", addr->GetName());
+				Msg("%-*s  %-8s  %s\n", static_cast<int>(max_libname_len), LibMgr::Lib_ToString(addr->GetLibrary()), "INITIAL", addr->GetName());
 				break;
 			case IAddr::State::OK:
-				Msg("%-*s  %08x  %s\n", max_libname_len, LibMgr::Lib_ToString(addr->GetLibrary()), (uintptr_t)addr->GetAddr(), addr->GetName());
+				Msg("%-*s  %" PRIdPTR "  %s\n", static_cast<int>(max_libname_len), LibMgr::Lib_ToString(addr->GetLibrary()), (uintptr_t)addr->GetAddr(), addr->GetName());
 				break;
 			case IAddr::State::FAIL:
-				Msg("%-*s  %-8s  %s\n", max_libname_len, LibMgr::Lib_ToString(addr->GetLibrary()), "FAIL", addr->GetName());
+				Msg("%-*s  %-8s  %s\n", static_cast<int>(max_libname_len), LibMgr::Lib_ToString(addr->GetLibrary()), "FAIL", addr->GetName());
 				break;
 			}
 		}

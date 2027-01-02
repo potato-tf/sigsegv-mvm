@@ -69,7 +69,7 @@ namespace Mod::Util::DebugOverlay_Font
 				KeyValuesSystem()->InvalidateCache();
 				
 				hScheme = g_pVGuiSchemeManager->LoadSchemeFromFile("resource/debugoverlay_fonts.res", "DebugOverlayFonts");
-				DevMsg("hScheme = %08lx\n", hScheme);
+				DevMsg("hScheme = %u\n", hScheme);
 			}
 		}
 		
@@ -87,7 +87,7 @@ namespace Mod::Util::DebugOverlay_Font
 					auto fileName = reinterpret_cast<char *>((uintptr_t)scheme + 0x4);
 					auto tag = reinterpret_cast<char *>((uintptr_t)scheme + 0x104);
 					
-					DevMsg("Wiping out scheme #%lu (\"%s\" \"%s\")\n", handle, tag, fileName);
+					DevMsg("Wiping out scheme #%u (\"%s\" \"%s\")\n", handle, tag, fileName);
 					
 					fileName[0] = '\0';
 					tag[0]      = '\0';
@@ -121,7 +121,7 @@ namespace Mod::Util::DebugOverlay_Font
 		
 		vgui::HScheme handle = g_pVGuiSchemeManager->LoadSchemeFromFile(args[1], args[2]);
 		
-		Msg("LoadSchemeFromFile returned the following handle: %08lx\n", handle);
+		Msg("LoadSchemeFromFile returned the following handle: %u\n", handle);
 	}
 	
 	

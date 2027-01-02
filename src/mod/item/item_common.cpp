@@ -751,26 +751,34 @@ CON_COMMAND(sig_gen_rand, "")
     g_pSM->BuildPath(Path_SM,path_sm,sizeof(path_sm),"data/sig_gen.nut");
     filesystem->WriteFile(path_sm, "GAME", file);
 }
+
 std::vector<int> g_ItemDefForSkinNum;
-void LoadItemDefsForSkinIndex() 
+void LoadItemDefsForSkinIndex()
 {
     CEconItemView *view = CEconItemView::Create();
-    for(int i = 0; i < UINT16_MAX; i++) {
+    for (int i = 0; i < UINT16_MAX; i++)
+    {
         view->Init(i);
         int skin = view->GetSkin(TF_TEAM_RED, false);
-        if (skin != -1 && (g_ItemDefForSkinNum.size() <= skin || g_ItemDefForSkinNum[skin] == 0) && skin == view->GetSkin(TF_TEAM_BLUE, false)) {
-            if (g_ItemDefForSkinNum.size() <= skin) {
-                g_ItemDefForSkinNum.resize(skin+1);
-            }
-            g_ItemDefForSkinNum[skin] = i;
-        }
+        if (skin == -1)
+            continue;
+
+        if (static_cast<int>(g_ItemDefForSkinNum.size()) > skin && g_ItemDefForSkinNum[skin] != 0)
+            continue;
+
+        if (skin != view->GetSkin(TF_TEAM_BLUE, false))
+            continue;
+
+        if (static_cast<int>(g_ItemDefForSkinNum.size()) <= skin)
+            g_ItemDefForSkinNum.resize(skin + 1);
+
+        g_ItemDefForSkinNum[skin] = i;
     }
     CEconItemView::Destroy(view);
 }
 
 namespace Mod::Item::Common
-{   
-    
+{
 	DETOUR_DECL_MEMBER(int, CEconItemView_GetSkin, int team, bool viewmodel)
 	{
         auto view = reinterpret_cast<CEconItemView *>(this);

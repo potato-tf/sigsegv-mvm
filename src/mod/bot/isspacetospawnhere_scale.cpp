@@ -168,7 +168,7 @@ namespace Mod::Bot::IsSpaceToSpawnHere_Scale
 				
 				if (cvar_debug.GetBool()) {
 					DevMsg("IsSpaceToSpawnHere via CTFBotSpawner::Spawn\n");
-					DevMsg("  from spawner @ 0x%08x with icon \"%s\" and scale %f\n", (uintptr_t)the_spawner, STRING(the_spawner->m_strClassIcon), the_spawner->m_flScale);
+					DevMsg("  from spawner @ 0x%" PRIdPTR " with icon \"%s\" and scale %f\n", (uintptr_t)the_spawner, STRING(the_spawner->m_strClassIcon), the_spawner->m_flScale);
 					DevMsg("    and the_pos [ %+6.1f %+6.1f %+6.1f ]\n", the_pos->x, the_pos->y, the_pos->z);
 					
 					DevMsg("  fixed-up mins and maxs:\n");
@@ -230,14 +230,17 @@ namespace Mod::Bot::IsSpaceToSpawnHere_Scale
 			}
 		}
 
-		if (stuck_player != nullptr) {
+		if (stuck_player)
+		{
 			DETOUR_MEMBER_CALL(ray, fMask, pTraceFilter, pTrace);
 
-			//Hit world entity, teleporting player away if possible
-			if (pTrace->startsolid && (pTrace->m_pEnt == nullptr || ENTINDEX(pTrace->m_pEnt) == 0)) {
+			// Hit world entity, teleporting player away if possible.
+			if (pTrace->startsolid && (!pTrace->m_pEnt || ENTINDEX(pTrace->m_pEnt) == 0))
+			{
 				float flPlayerHeight = ray.m_Extents.z * 2.0f;
-				float flExtraHeight = 10;
+				float flExtraHeight = 10.f;
 				Ray_t ray_alt = ray;
+
 				static Vector vTest[] =
 				{
 					Vector( 40, 40, flExtraHeight ),
@@ -247,15 +250,15 @@ namespace Mod::Bot::IsSpaceToSpawnHere_Scale
 					Vector( 0, 0, flPlayerHeight + flExtraHeight ),
 					Vector( 0, 0, -flPlayerHeight - flExtraHeight )
 				};
-				for ( int i=0; i<ARRAYSIZE( vTest ); ++i )
+
+				for (unsigned int i = 0; i < ARRAYSIZE(vTest); ++i)
 				{
-					Vector vTestPos = stuck_player->GetAbsOrigin() + vTest[i];
 					ray_alt.m_Start = ray.m_Start + vTest[i];
-					
+
 					trace_t trace_alt;
 					DETOUR_MEMBER_CALL(ray_alt, fMask, pTraceFilter, &trace_alt);
 
-					if ( !(trace_alt.startsolid && (trace_alt.m_pEnt == nullptr || ENTINDEX(trace_alt.m_pEnt) == 0)) )
+					if (!(trace_alt.startsolid && (!trace_alt.m_pEnt || ENTINDEX(trace_alt.m_pEnt) == 0)))
 					{
 						Vector &move_ptr = const_cast<Vector &>(stuck_player_move->GetAbsOrigin());
 
@@ -263,10 +266,6 @@ namespace Mod::Bot::IsSpaceToSpawnHere_Scale
 
 						*pTrace = trace_alt;
 						return;
-					}
-					else
-					{
-
 					}
 				}
 			}

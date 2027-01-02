@@ -468,7 +468,7 @@ namespace Mod::Pop::ECAttr_Extensions
 				continue;
 			}
 			
-			DevMsg("CTFBotSpawner %08x: resist %s (0x%02x): %4.02f\n", (uintptr_t)&data, name, weapon_id, subkey->GetFloat());
+			DevMsg("CTFBotSpawner %" PRIdPTR ": resist %s (0x%02x): %4.02f\n", (uintptr_t)&data, name, weapon_id, subkey->GetFloat());
 			data.weapon_resists[weapon_id] = subkey->GetFloat();
 		}
 	}
@@ -523,7 +523,7 @@ namespace Mod::Pop::ECAttr_Extensions
 			return;
 		}
 		
-		DevMsg("CTFBotSpawner %08x: add ItemColor(\"%s\", %02X%02X%02X)\n", (uintptr_t)&data, item_name, color_r, color_g, color_b);
+		DevMsg("CTFBotSpawner %" PRIdPTR ": add ItemColor(\"%s\", %02X%02X%02X)\n", (uintptr_t)&data, item_name, color_r, color_g, color_b);
 		data.item_colors[item_name] = { (uint8_t) color_r, (uint8_t) color_g, (uint8_t) color_b, 0xff };
 	}
 
@@ -559,7 +559,7 @@ namespace Mod::Pop::ECAttr_Extensions
 			return;
 		}
 		
-		DevMsg("CTFBotSpawner %08x: add ItemModel(\"%s\", \"%s\")\n", (uintptr_t)&data, item_name, model_name);
+		DevMsg("CTFBotSpawner %" PRIdPTR ": add ItemModel(\"%s\", \"%s\")\n", (uintptr_t)&data, item_name, model_name);
 		data.item_models[item_name] = model_name;
 	}
 
@@ -605,7 +605,7 @@ namespace Mod::Pop::ECAttr_Extensions
 			return;
 		}
 		
-		DevMsg("CTFBotSpawner %08x: add CustomWeaponModel(%d, \"%s\")\n",
+		DevMsg("CTFBotSpawner %" PRIdPTR ": add CustomWeaponModel(%d, \"%s\")\n",
 			(uintptr_t)&data, slot, path);
 		data.custom_weapon_models[slot] = path;
 	}
@@ -653,7 +653,7 @@ namespace Mod::Pop::ECAttr_Extensions
 			}
 		}
 		
-		DevMsg("CTFBotSpawner %08x: set HomingRockets(%s, %s, %.2f, %.1f, %.2f)\n",
+		DevMsg("CTFBotSpawner %" PRIdPTR ": set HomingRockets(%s, %s, %.2f, %.1f, %.2f)\n",
 			(uintptr_t)&data,
 			(hr.ignore_disguised_spies ? "true" : "false"),
 			(hr.ignore_stealthed_spies ? "true" : "false"),
@@ -698,7 +698,7 @@ namespace Mod::Pop::ECAttr_Extensions
 			return;
 		}
 		
-		DevMsg("CTFBotSpawner %08x: add DamageAppliesCond(%d, %f)\n", (uintptr_t)&data, addcond.cond, addcond.duration);
+		DevMsg("CTFBotSpawner %" PRIdPTR ": add DamageAppliesCond(%d, %f)\n", (uintptr_t)&data, addcond.cond, addcond.duration);
 		data.dmgappliesconds.push_back(addcond);
 	}
 
@@ -1340,7 +1340,7 @@ namespace Mod::Pop::ECAttr_Extensions
 
 			CEconEntity *entity = bot->GetEconEntityByName(item_name);
 			if (entity != nullptr) {
-				DevMsg("CTFBotSpawner %08x: applying color %02X%02X%02X to item \"%s\"\n",
+				DevMsg("CTFBotSpawner %" PRIdPTR ": applying color %02X%02X%02X to item \"%s\"\n",
 					(uintptr_t)&data, item_color.r, item_color.g, item_color.b, item_name);
 				
 				entity->SetRenderColorR(item_color.r);
@@ -1382,15 +1382,15 @@ namespace Mod::Pop::ECAttr_Extensions
 			CBaseEntity *item;
 			if ((item = bot->GetEquippedWearableForLoadoutSlot(slot)) == nullptr &&
 				(item = bot->Weapon_GetSlot(slot)) == nullptr) {
-				DevMsg("CTFBotSpawner %08x: can't find item slot %d for CustomWeaponModel\n",
+				DevMsg("CTFBotSpawner %" PRIdPTR ": can't find item slot %d for CustomWeaponModel\n",
 					(uintptr_t)&data, slot);
 				continue;
 			}
 			
-			DevMsg("CTFBotSpawner %08x: item slot %d is entity #%d classname \"%s\"\n",
+			DevMsg("CTFBotSpawner %" PRIdPTR ": item slot %d is entity #%d classname \"%s\"\n",
 				(uintptr_t)&data, slot, ENTINDEX(item), item->GetClassname());
 			
-			DevMsg("CTFBotSpawner %08x: changing item model to \"%s\"\n",
+			DevMsg("CTFBotSpawner %" PRIdPTR ": changing item model to \"%s\"\n",
 				(uintptr_t)&data, path);
 			
 			int model_index = CBaseEntity::PrecacheModel(path);

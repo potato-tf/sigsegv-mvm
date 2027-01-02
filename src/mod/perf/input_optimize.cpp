@@ -134,7 +134,7 @@ namespace Mod::Perf::Input_Optimize
                     if ( !Q_stricmp(dmap->dataDesc[i].externalName, szInputName) )
                     {
                         if (developer.GetInt() >= 2) {
-                            DevMsg("(%0.2f) input %s: %s.%s(%s)\n", gpGlobals->curtime, pCaller != nullptr ? STRING(pCaller->GetEntityName()) : "<no caller>", ent->GetEntityName(), szInputName, Value.String());
+                            DevMsg("(%0.2f) input %s: %s.%s(%s)\n", gpGlobals->curtime, pCaller ? STRING(pCaller->GetEntityName()) : "<no caller>", ent->GetEntityName().ToCStr(), szInputName, Value.String());
                         }
 
                         // convert the value if necessary

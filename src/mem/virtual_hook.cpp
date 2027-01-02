@@ -136,7 +136,7 @@ bool CVirtualHookAll::DoLoad()
     bool found = false;
     for (auto &[vtname, pVTInfo] : RTTI::GetAllVTableInfo()) {
         auto pVT = pVTInfo.vtable;
-        for (int i = 0; i < pVTInfo.size / sizeof(void *); ++i) {
+        for (unsigned int i = 0; i < pVTInfo.size / sizeof(void *); ++i) {
             if (pVT[i] == pFunc) {
                 this->m_FoundFuncPtrAndVTablePtr.emplace(const_cast<void **>(pVT + i), pVT);
                 this->m_iOffset = i;

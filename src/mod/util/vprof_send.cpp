@@ -20,7 +20,7 @@ public:
 		Serialize_R(dst, g_VProfCurrentProfile.GetRoot(), true);
 		
 		size_t bytes = dst.GetNumBytesWritten();
-		DevMsg("CVProfRecorder::Serialize: %d bytes\n", bytes);
+		DevMsg("CVProfRecorder::Serialize: %zu bytes\n", bytes);
 		
 		dst.SeekToBit(0);
 		dst.WriteLong(bytes - 4);

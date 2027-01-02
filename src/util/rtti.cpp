@@ -298,8 +298,8 @@ namespace RTTI
 #endif
 		
 		
-		DevMsg("RTTI::PreLoad: found %u RTTI\n", s_RTTI.size());
-		DevMsg("RTTI::PreLoad: found %u VT\n", s_VT.size());
+		DevMsg("RTTI::PreLoad: found %zu RTTI\n", s_RTTI.size());
+		DevMsg("RTTI::PreLoad: found %zu VT\n", s_VT.size());
 
 		std::map<size_t, std::string> vtSwapped;
 		for (auto &[name, ptr] : s_VT) {

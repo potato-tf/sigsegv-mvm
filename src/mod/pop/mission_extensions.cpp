@@ -120,7 +120,7 @@ namespace Mod::Pop::Mission_Extensions
 				MissionData& data = (*it).second;
 				
 				if (data.suppress_sentrybuster_model) {
-					DevMsg("Suppressing automatic mission populator sentry buster model change (%08x)\n", (uintptr_t)current_mission);
+					DevMsg("Suppressing automatic mission populator sentry buster model change (%" PRIdPTR ")\n", (uintptr_t)current_mission);
 					return;
 				}
 			}

@@ -75,7 +75,7 @@ MemberVFuncThunk<CEconWearable *, int>                 CEconWearable::vt_GetSkin
 
 IMPL_SENDPROP(CHandle<CBaseEntity>, CTFWearable, m_hWeaponAssociatedWith, CTFWearable);
 IMPL_SENDPROP(bool, CTFWearable, m_bDisguiseWearable, CTFWearable);
-IMPL_REL_BEFORE(bool, CTFWearable, m_bAlwaysAllow, m_bDisguiseWearable, -sizeof(uintptr_t) + 1, uintptr_t);
+IMPL_REL_BEFORE(bool, CTFWearable, m_bAlwaysAllow, m_bDisguiseWearable, -static_cast<int>(sizeof(uintptr_t)) + 1, uintptr_t);
 
 MemberFuncThunk<CTFWearableDemoShield *, void, CTFPlayer *> CTFWearableDemoShield::ft_DoSpecialAction ( "CTFWearableDemoShield::DoSpecialAction");
 MemberFuncThunk<CTFWearableDemoShield *, void, CTFPlayer *> CTFWearableDemoShield::ft_EndSpecialAction( "CTFWearableDemoShield::EndSpecialAction");

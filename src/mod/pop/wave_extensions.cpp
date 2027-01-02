@@ -307,7 +307,7 @@ namespace Mod::Pop::Wave_Extensions
 		}
 		if (fail) return;
 		
-		DevMsg("Wave %08x: add SentryGun\n", (uintptr_t)wave);
+		DevMsg("Wave %" PRIdPTR ": add SentryGun\n", (uintptr_t)wave);
 		waves[wave].sentryguns.push_back(info);
 	}
 	
@@ -379,7 +379,7 @@ namespace Mod::Pop::Wave_Extensions
 		}
 		if (fail) return;
 		
-		DevMsg("Wave %08x: add HalloweenBoss\n", (uintptr_t)wave);
+		DevMsg("Wave %" PRIdPTR ": add HalloweenBoss\n", (uintptr_t)wave);
 		waves[wave].bosses.push_back(info);
 	}
 	
@@ -894,7 +894,7 @@ namespace Mod::Pop::Wave_Extensions
 			sentry->SetHealth((float)health);
 		}
 		
-		DevMsg("SpawnSentryGun: #%d, %08x, level %d, health %d, maxhealth %d\n",
+		DevMsg("SpawnSentryGun: #%d, %" PRIdPTR ", level %d, health %d, maxhealth %d\n",
 			ENTINDEX(sentry), (uintptr_t)sentry, level, sentry->GetHealth(), sentry->GetMaxHealth());
 		
 		return sentry;

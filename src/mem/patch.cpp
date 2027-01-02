@@ -53,22 +53,22 @@ bool CPatch::Check()
 	
 	if (this->Verbose()) {
 		DevMsg("CPatch::Check: \"%s\" %s\n", this->m_pszFuncName, TypeName(this));
-		DevMsg("CPatch::Check: func     %08x\n", (uintptr_t)this->m_pFuncAddr);
+		DevMsg("CPatch::Check: func     %08" PRIdPTR "\n", (uintptr_t)this->m_pFuncAddr);
 		DevMsg("CPatch::Check: off_min      %04x\n", this->m_iFuncOffMin);
 		DevMsg("CPatch::Check: off_max      %04x\n", this->m_iFuncOffMax);
-		DevMsg("CPatch::Check: addr_min %08x\n", addr_min);
-		DevMsg("CPatch::Check: addr_max %08x\n", addr_max);
+		DevMsg("CPatch::Check: addr_min %08" PRIdPTR "\n", addr_min);
+		DevMsg("CPatch::Check: addr_max %08" PRIdPTR "\n", addr_max);
 	}
-	for (int i = 0; i < this->m_BufVerify.GetSize(); i++) {
+	for (size_t i = 0; i < this->m_BufVerify.GetSize(); i++) {
 		DevMsg("%02x ", this->m_BufVerify[i]);
 	}
 	DevMsg("\n");
 	
 	CScan<PatchScanner> scan(CAddrAddrBounds((void *)addr_min, (void *)addr_max), this->m_BufVerify, this->m_MaskVerify);
 	if (!scan.ExactlyOneMatch()) {
-		DevMsg("CPatch::Check: FAIL: \"%s\": found %u matching regions:\n", this->m_pszFuncName, scan.Matches().size());
+		DevMsg("CPatch::Check: FAIL: \"%s\": found %zu matching regions:\n", this->m_pszFuncName, scan.Matches().size());
 		for (auto match : scan.Matches()) {
-			DevMsg("  +0x%04x\n", (uintptr_t)match - (uintptr_t)this->m_pFuncAddr);
+			DevMsg("  +0x%04" PRIdPTR "\n", (uintptr_t)match - (uintptr_t)this->m_pFuncAddr);
 		}
 		return false;
 	}

@@ -384,7 +384,7 @@ bool CProp_Relative::CalcOffset(int& off) const
 	off = base_off;
 
 	if (this->m_Method == REL_AFTER) {
-		for (int i = 1; i < this->m_TypeSizes.size(); i++) {
+		for (size_t i = 1; i < this->m_TypeSizes.size(); i++) {
 			auto size = this->m_TypeSizes[i-1];
 			auto align = this->m_TypeAligns[i];
 			off += size;
@@ -393,7 +393,7 @@ bool CProp_Relative::CalcOffset(int& off) const
 	}
 	
 	if (this->m_Method == REL_BEFORE) {
-		for (int i = 1; i < this->m_TypeSizes.size(); i++) {
+		for (size_t i = 1; i < this->m_TypeSizes.size(); i++) {
 			auto size = this->m_TypeSizes[i];
 			auto align = this->m_TypeAligns[i];
 			off -= size;

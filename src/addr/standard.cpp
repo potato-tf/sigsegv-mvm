@@ -90,7 +90,7 @@ bool IAddr_DataDescMap::FindAddrWin(uintptr_t& addr) const
 		}
 	}
 	if (results.size() != 1) {
-		DevMsg("IAddr_DataDescMap: \"%s\": found %u matches for GetDataDescMap func\n", this->GetName(), results.size());
+		DevMsg("IAddr_DataDescMap: \"%s\": found %zu matches for GetDataDescMap func\n", this->GetName(), results.size());
 		return false;
 	}
 	
@@ -182,7 +182,7 @@ bool IAddr_Func_EBPPrologue_UniqueRef::FindAddrWin(uintptr_t& addr) const
 	
 	CScan<SymRefScanner> scan1(CLibSegBounds(this->GetLibrary(), Segment::TEXT), p_ref);
 	if (!scan1.ExactlyOneMatch()) {
-		DevMsg("IAddr_Func_EBPPrologue_UniqueRef: \"%s\": found %u refs to ostensibly unique symbol\n", this->GetName(), scan1.Matches().size());
+		DevMsg("IAddr_Func_EBPPrologue_UniqueRef: \"%s\": found %zu refs to ostensibly unique symbol\n", this->GetName(), scan1.Matches().size());
 		return false;
 	}
 	auto p_in_func = (const char **)scan1.FirstMatch();
@@ -210,7 +210,7 @@ bool IAddr_Func_EBPPrologue_UniqueStr::FindAddrWin(uintptr_t& addr) const
 	
 	CScan<StrRefScanner> scan1(CLibSegBounds(this->GetLibrary(), Segment::TEXT), p_str);
 	if (!scan1.ExactlyOneMatch()) {
-		DevMsg("IAddr_Func_EBPPrologue_UniqueStr: \"%s\": found %u refs to ostensibly unique string\n", this->GetName(), scan1.Matches().size());
+		DevMsg("IAddr_Func_EBPPrologue_UniqueStr: \"%s\": found %zu refs to ostensibly unique string\n", this->GetName(), scan1.Matches().size());
 		return false;
 	}
 	auto p_in_func = (const char **)scan1.FirstMatch();
@@ -238,7 +238,7 @@ bool IAddr_Func_EBPPrologue_UniqueStr_KnownVTIdx::FindAddrWin(uintptr_t& addr) c
 	
 	CScan<StrRefScanner> scan1(CLibSegBounds(this->GetLibrary(), Segment::TEXT), p_str);
 	if (!scan1.ExactlyOneMatch()) {
-		DevMsg("IAddr_Func_EBPPrologue_UniqueStr_KnownVTIdx: \"%s\": found %u refs to ostensibly unique string\n", this->GetName(), scan1.Matches().size());
+		DevMsg("IAddr_Func_EBPPrologue_UniqueStr_KnownVTIdx: \"%s\": found %zu refs to ostensibly unique string\n", this->GetName(), scan1.Matches().size());
 		return false;
 	}
 	auto p_in_func = (const char **)scan1.FirstMatch();
@@ -257,7 +257,7 @@ bool IAddr_Func_EBPPrologue_UniqueStr_KnownVTIdx::FindAddrWin(uintptr_t& addr) c
 	
 	auto vfptr = p_VT[this->GetVTableIndex()];
 	if (vfptr != p_func) {
-		DevMsg("IAddr_Func_EBPPrologue_UniqueStr_KnownVTIdx: \"%s\": func addr (0x%08x) doesn't match vtable entry (0x%08x)\n", this->GetName(), (uintptr_t)p_func, (uintptr_t)vfptr);
+		DevMsg("IAddr_Func_EBPPrologue_UniqueStr_KnownVTIdx: \"%s\": func addr (0x%08" PRIdPTR ") doesn't match vtable entry (0x%08" PRIdPTR ")\n", this->GetName(), (uintptr_t)p_func, (uintptr_t)vfptr);
 		return false;
 	}
 	
@@ -301,7 +301,7 @@ bool IAddr_Func_EBPPrologue_NonUniqueStr_KnownVTIdx::FindAddrWin(uintptr_t& addr
 		}
 	}
 	
-	DevMsg("IAddr_Func_EBPPrologue_NonUniqueStr_KnownVTIdx: \"%s\": found %u string refs, but none matched vtable entry\n", this->GetName(), scan1.Matches().size());
+	DevMsg("IAddr_Func_EBPPrologue_NonUniqueStr_KnownVTIdx: \"%s\": found %zu string refs, but none matched vtable entry\n", this->GetName(), scan1.Matches().size());
 	return false;
 }
 
@@ -451,7 +451,7 @@ bool IAddr_Pattern::FindAddrWin(uintptr_t& addr) const
 	
 	CScan<PatternScanner> scan1(CLibSegBounds(this->GetLibrary(), LibMgr::Seg_FromString(this->GetSegment())), seek, mask);
 	if (!scan1.ExactlyOneMatch()) {
-		DevMsg("IAddr_Pattern: \"%s\": found %u pattern matches\n", this->GetName(), scan1.Matches().size());
+		DevMsg("IAddr_Pattern: \"%s\": found %zu pattern matches\n", this->GetName(), scan1.Matches().size());
 		return false;
 	}
 	

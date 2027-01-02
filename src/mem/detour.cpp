@@ -323,14 +323,14 @@ void CDetour::DoDisable()
  * share the same callback; but in fact, that's completely unsafe */
 bool CDetour::EnsureUniqueInnerPtrs()
 {
-	TRACE("[this: %08x \"%s\"] %08x", (uintptr_t)this, this->GetName(), (uintptr_t)this->m_pInner);
+	TRACE("[this: %p \"%s\"] %p", (uintptr_t)this, this->GetName(), (uintptr_t)this->m_pInner);
 	
 	for (auto detour : s_LoadedDetours) {
 		if (detour == this) continue;
 		if (detour->m_pInner == this->m_pInner) {
 			Warning("Found two CDetour instances with the same inner function pointer!\n"
-				"this: %08x \"%s\"\n"
-				"that: %08x \"%s\"\n",
+				"this: %" PRIdPTR " \"%s\"\n"
+				"that: %" PRIdPTR " \"%s\"\n",
 				(uintptr_t)this, this->GetName(),
 				(uintptr_t)detour, detour->GetName());
 			return false;
@@ -422,8 +422,8 @@ CDetouredFunc::CDetouredFunc(void *func_ptr) :
 		bool found = false;
 		for (auto &[vtname, pVTInfo] : RTTI::GetAllVTableInfo()) {
 			auto pVT = pVTInfo.vtable;
-			auto size = pVTInfo.size / sizeof(void *);
-			for (int i = 0; i < size; ++i) {
+			size_t size = pVTInfo.size / sizeof(void *);
+			for (size_t i = 0; i < size; ++i) {
 				if (pVT[i] == func_ptr) {
 					this->m_FoundFuncPtrAndVTablePtr.emplace(const_cast<void **>(pVT + i), pVT);
 					found = true;

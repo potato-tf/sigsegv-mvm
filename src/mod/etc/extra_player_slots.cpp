@@ -575,7 +575,7 @@ namespace Mod::Etc::Extra_Player_Slots
             Msg("Team %d:\n", i);
             if (team != nullptr) {
                 for (int j = 0; j < team->GetNumPlayers(); j++) {
-                    Msg(" player %d\n", team->GetPlayer(j));
+                    Msg(" player %p\n", team->GetPlayer(j));
                 }
             }
         }

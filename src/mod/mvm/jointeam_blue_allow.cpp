@@ -545,9 +545,9 @@ namespace Mod::MvM::JoinTeam_Blue_Allow
 			/* put the relative offset into place */
 			buf.SetDword(m_callOffset + 1, off);
 			
-			DevMsg("[CPatch_CollectPlayers_Regcall::AdjustPatchInfo] src: 0x%08x\n", (uintptr_t)src);
-			DevMsg("[CPatch_CollectPlayers_Regcall::AdjustPatchInfo] dst: 0x%08x\n", (uintptr_t)dst);
-			DevMsg("[CPatch_CollectPlayers_Regcall::AdjustPatchInfo] off: 0x%08x\n", (uintptr_t)off);
+			DevMsg("[CPatch_CollectPlayers_Regcall::AdjustPatchInfo] src: 0x%" PRIdPTR "\n", (uintptr_t)src);
+			DevMsg("[CPatch_CollectPlayers_Regcall::AdjustPatchInfo] dst: 0x%" PRIdPTR "\n", (uintptr_t)dst);
+			DevMsg("[CPatch_CollectPlayers_Regcall::AdjustPatchInfo] off: 0x%" PRIdPTR "\n", (uintptr_t)off);
 			DevMsg("[CPatch_CollectPlayers_Regcall::AdjustPatchInfo] BUF DUMP:\n");
 			buf.Dump();
 			

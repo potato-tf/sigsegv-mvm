@@ -29,11 +29,11 @@ namespace Mod::Util::Heap_KSM
 			char file[4096];
 			
 		//	Msg("\n%s", buf);
-			int num = sscanf(buf, "%8" SCNx32 "-%8" SCNx32 " %c%c%c%c %*8x %*2x:%*2x %" SCNu64 " %4095s",
+			int num = sscanf(buf, "%8zu-%8zu %c%c%c%c %*8x %*2x:%*2x %" SCNu64 " %4095s",
 				&start, &end, &p_read, &p_write, &p_exec, &p_share, &ino, file);
 			
 			if (num == 8) {
-				if (file == nullptr || strcmp(file, "[heap]") != 0) {
+				if (strcmp(file, "[heap]") != 0) {
 				//	Msg("Entry has a file and isn't \"[heap]\"\n");
 					continue;
 				}
@@ -66,7 +66,7 @@ namespace Mod::Util::Heap_KSM
 			auto map_addr = (void *)start;
 			auto map_len  = (size_t)(end - start);
 			
-			Msg("madvise(0x%08zx, 0x%08zx, MADV_%sMERGEABLE)\n", map_addr, map_len, (enable ? "" : "UN"));
+			Msg("madvise(0x%p, 0x%08zu, MADV_%sMERGEABLE)\n", map_addr, map_len, (enable ? "" : "UN"));
 			if (madvise(map_addr, map_len, (enable ? MADV_MERGEABLE : MADV_UNMERGEABLE)) < 0) {
 				Msg("madvise failed: %s\n", strerror(errno));
 //				continue;
